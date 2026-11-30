@@ -59,8 +59,8 @@ public class Elevator implements Mechanism {
     // changes, and the effector rides along with it for free. Then log it,
     // like every number above: the log is a snapshot of the drawing right now.
     m_carriage.setLength(m_inputs.heightMeters);
-    m_carriage.setColor(
-        atGoal() ? ElevatorConstants.kAtGoalColor : ElevatorConstants.kMovingColor);
+
+    m_carriage.setColor(atGoal() ? ElevatorConstants.kAtGoalColor : ElevatorConstants.kMovingColor);
     Logger.recordOutput("Elevator/Mechanism", m_mechanism);
     Telemetry.log("Mechanism", m_mechanism);
   }

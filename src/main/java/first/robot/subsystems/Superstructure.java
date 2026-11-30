@@ -35,12 +35,12 @@ public class Superstructure {
           m_state = SuperstructureState.IDLE;
         }
       }
-      case GROUNDCONEINTAKING -> {
+      case INTAKELOW, INTAKEMID, INTAKEHIGH -> {
         if (hasPiece) {
-          m_state = SuperstructureState.HOLDINGCONE;
+          m_state = SuperstructureState.HOLDINGITEM;
         }
       }
-      case HOLDINGCONE, CONESCORELOW -> {
+      case HOLDINGITEM, SCORELOW, SCOREMID, SCOREHIGH -> {
         if (!hasPiece) {
           m_state = SuperstructureState.IDLE;
         }
@@ -64,16 +64,33 @@ public class Superstructure {
   }
     // --- Requests: button-bound, guarded, and nothing but a mode switch. ---
 
-  public Command requestIntake() {
-    return request(SuperstructureState.GROUNDCONEINTAKING);
+
+  public Command requestIntake(char level) {
+    return switch (level) {
+      case 'l' ->
+        request(SuperstructureState.INTAKELOW);
+      case 'm' ->
+        request(SuperstructureState.INTAKEMID);
+      case 'h' ->
+        request(SuperstructureState.INTAKEHIGH);
+      default ->
+        request(SuperstructureState.INTAKELOW);
+    };
   }
 
+  //idle request
   public Command requestIdle() {
     return request(SuperstructureState.IDLE);
   }
 
-  public Command requestScore() {
-    return request(SuperstructureState.CONESCORELOW);
+  //score requests
+  public Command requestScore(char level) {
+    return switch (level) {
+      case 'l' -> request(SuperstructureState.SCORELOW);
+      case 'm' -> request(SuperstructureState.SCOREMID);
+      case 'h' ->  request(SuperstructureState.SCOREHIGH);
+      default ->  request(SuperstructureState.INTAKELOW);
+    };
   }
 
   private Command request(SuperstructureState next) {

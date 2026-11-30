@@ -41,9 +41,8 @@ public class Arm implements Mechanism {
     case SIM -> new ArmIOSim(simulateRobotPose);
     case REPLAY -> new ArmIO() {}; // inputs come from the log
   };
-    m_ligament = elevator.getCarriage().append(new LoggedMechanismLigament2d(
-        "Arm", ArmConstants.kArmLength, toDrawingAngle(ArmConstants.kMinAngle)));
-    Scheduler.getDefault().addPeriodic(this::periodic);
+    m_ligament = elevator.getCarriage();
+    m_ligament.setAngle(ArmConstants.kMinAngle);
   }
 
   /** One tick of sensing: read the hardware into the bundle, log it, and move the drawing. */

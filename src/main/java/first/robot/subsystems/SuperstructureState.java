@@ -3,17 +3,13 @@ package first.robot.subsystems;
 public enum SuperstructureState {
     UNHOMED(SuperstructureData.kUnhomed),
     IDLE(SuperstructureData.kIdle),
-    GROUNDCONEINTAKING(SuperstructureData.kGroundConeIntaking),
-    //GROUNDCUBEINTAKING,
-    //HIGHCONEINTAKING,
-    //HIGHCUBEINTAKING,
-    HOLDINGCONE(SuperstructureData.kHoldingCone),
-    //CUBESCORELOW,
-    //CUBESCOREHIGH,
-    //CUBESCOREMID,
-    CONESCORELOW(SuperstructureData.kConeScoreLow);
-    //CONESCOREHIGH,
-    //CONESCOREMID;
+    INTAKELOW(SuperstructureData.kIntakeLow),
+    INTAKEMID(SuperstructureData.kIntakeMid),
+    INTAKEHIGH(SuperstructureData.kIntakeHigh),
+    HOLDINGITEM(SuperstructureData.kHoldingItem),
+    SCORELOW(SuperstructureData.kScoreLow),
+    SCOREMID(SuperstructureData.kScoreMid),
+    SCOREHIGH(SuperstructureData.kScoreHigh);
 
     private final SuperstructureData m_SuperstructureData;
 
@@ -28,10 +24,22 @@ public enum SuperstructureState {
     public boolean canGoTo(SuperstructureState next) {
         return switch (this) {
             case UNHOMED -> false;
-            case IDLE -> next == GROUNDCONEINTAKING;
-            case GROUNDCONEINTAKING -> next == HOLDINGCONE || next == IDLE;
-            case HOLDINGCONE -> next == CONESCORELOW || next == IDLE;
-            case CONESCORELOW -> next == IDLE;
+
+            //idle cases
+            case IDLE -> next == INTAKELOW || next == INTAKEMID || next == INTAKEHIGH ;
+
+            //holding cases
+            case HOLDINGITEM -> next == SCORELOW || next == SCOREMID || next == SCOREHIGH || next == IDLE;
+
+            //intaking cases
+            case INTAKELOW -> next == HOLDINGITEM || next == IDLE;
+            case INTAKEMID -> next == HOLDINGITEM || next == IDLE;
+            case INTAKEHIGH -> next == HOLDINGITEM || next == IDLE;
+
+            //scoring cases
+            case SCORELOW -> next == IDLE;
+            case SCOREMID -> next == IDLE;
+            case SCOREHIGH -> next == IDLE;
         };
     }
 }

@@ -10,13 +10,36 @@ public class SuperstructureData {
     //define the positions/angles of stuff for the states
     public static final SuperstructureData kUnhomed = 
     new SuperstructureData(Degrees.of(0), Degrees.of(0), Meters.of(0));
+
     public static final SuperstructureData kIdle = 
     new SuperstructureData(Degrees.of(90), Degrees.of(90), Meters.of(0));
-    public static final SuperstructureData kGroundConeIntaking = 
+
+    //when the robot is intaking something at a low level
+    public static final SuperstructureData kIntakeLow = 
     new SuperstructureData(Degrees.of(90), Degrees.of(45), Meters.of(1.2));
-    public static final SuperstructureData kHoldingCone = 
+
+    //when the robot is intaking something at a medium level
+    public static final SuperstructureData kIntakeMid = 
+    new SuperstructureData(Degrees.of(90), Degrees.of(45), Meters.of(1.2));
+
+    //when the robot is intaking something at a high level
+    public static final SuperstructureData kIntakeHigh = 
+    new SuperstructureData(Degrees.of(90), Degrees.of(45), Meters.of(1.2));
+
+    //when the robot is holding something
+    public static final SuperstructureData kHoldingItem = 
     new SuperstructureData(Degrees.of(1), Degrees.of(45), Meters.of(1.2));
-    public static final SuperstructureData kConeScoreLow = 
+
+    //when the robot is scoring at a low level
+    public static final SuperstructureData kScoreLow = 
+    new SuperstructureData(Degrees.of(1), Degrees.of(45), Meters.of(0.5));
+
+    //when the robot is scoring at a mid level
+    public static final SuperstructureData kScoreMid = 
+    new SuperstructureData(Degrees.of(1), Degrees.of(45), Meters.of(0.5));
+
+    //when the robot is scoring at a high level
+    public static final SuperstructureData kScoreHigh = 
     new SuperstructureData(Degrees.of(1), Degrees.of(45), Meters.of(0.5));
 
     //define parameters

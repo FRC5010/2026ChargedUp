@@ -44,9 +44,9 @@ public class RobotTeleop extends PeriodicOpMode {
     // give up and go back to neutral, right trigger to score. They don't check
     // whether it makes sense — that's the state machine's job, and it refuses
     // out loud.
-    robot.driverController.faceLeft().onTrue(robot.superstructure.requestIntake());
+    robot.driverController.faceLeft().onTrue(robot.superstructure.requestIntake('h'));
     robot.driverController.faceUp().onTrue(robot.superstructure.requestIdle());
-    robot.driverController.rightTrigger().onTrue(robot.superstructure.requestScore());
+    robot.driverController.rightTrigger().onTrue(robot.superstructure.requestScore('l'));
 
     // Tap the bottom face button to turn and face 90°; the right face button for
     // 0°.
