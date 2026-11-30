@@ -4,20 +4,18 @@
 
 package first.robot;
 
-import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.Scheduler;
-import org.wpilib.command3.SchedulerEvent;
-import org.wpilib.command3.button.CommandGamepad;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.system.DataLogManager;
-import org.wpilib.telemetry.Telemetry;
-
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.SchedulerEvent;
+import org.wpilib.command3.button.CommandGamepad;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.system.DataLogManager;
 
 import first.robot.commands.Autos;
 import first.robot.subsystems.Drivetrain;
@@ -27,10 +25,6 @@ import first.robot.subsystems.Superstructure;
 import first.robot.subsystems.SuperstructureState;
 import first.robot.subsystems.VisionPoseProvider;
 import first.robot.subsystems.mechanisms.Arm.Arm;
-import org.wpilib.driverstation.RobotState;
-
-import first.robot.subsystems.Superstructure;
-import first.robot.subsystems.SuperstructureState;
 
 
 /**
@@ -62,6 +56,7 @@ public class Robot extends LoggedOpModeRobot {
   public final Localizer localizer = new Localizer(drivetrain);
   public final Elevator elevator = new Elevator();
   public final Arm arm = new Arm(elevator, localizer::getPose);
+  public final Wrist wrist = new Wrist(elevator, localizer::getPose);
   public final Superstructure superstructure = new Superstructure(elevator, arm);
 
   /**

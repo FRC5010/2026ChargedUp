@@ -73,7 +73,7 @@ public class Arm implements Mechanism {
       m_io.setGoalAngleDegrees(m_goal.in(Degrees));
     })
         .until(this::atGoal)
-        .named("Go To Angle");
+        .named("Arm To Angle");
   }
 
   /**

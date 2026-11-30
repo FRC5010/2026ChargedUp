@@ -2,16 +2,14 @@ package first.robot.subsystems;
 
 import static org.wpilib.units.Units.Seconds;
 
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
 import org.wpilib.math.filter.Debouncer;
-import first.robot.subsystems.mechanisms.Arm.Arm;
-
-import org.littletonrobotics.junction.Logger;
 
 import first.robot.Constants.ArmConstants;
-import first.robot.Constants.ElevatorConstants;
+import first.robot.subsystems.mechanisms.Arm.Arm;
 
 public class Superstructure {
   private final Elevator m_elevator;
@@ -116,7 +114,7 @@ public class Superstructure {
   /** Both steps require Arm — the same Mechanism — so this has to be a sequence, not a parallel. */
   public Command intakeMotion() {
     return Command.sequence(
-            m_arm.goToAngle(SuperstructureState.GROUNDCONEINTAKING.armAngle()),
+            m_arm.goToAngle(SuperstructureState.INTAKELOW.armAngle()),
             m_arm.runRoller(ArmConstants.kIntakeSpeed))
         .named("Intake Motion");
   }
@@ -127,8 +125,8 @@ public class Superstructure {
    */
   public Command handoffMotion() {
     return Command.parallel(
-            m_arm.goToAngle(SuperstructureState.GROUNDCONEINTAKING.armAngle()),
-            m_elevator.goToHeight(SuperstructureState.GROUNDCONEINTAKING.armDistance()))
+            m_arm.goToAngle(SuperstructureState.INTAKELOW.armAngle()),
+            m_elevator.goToHeight(SuperstructureState.INTAKELOW.armDistance()))
         .named("Handoff Motion");
   }
 
