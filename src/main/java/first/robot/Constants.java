@@ -53,6 +53,39 @@ public final class Constants {
   public static final Mode kSimMode = Mode.SIM;
   public static final Mode kCurrentMode = RobotBase.isReal() ? Mode.REAL : kSimMode;
 
+     public static final class WristConstants {
+    public static final int kPivotMotorPort = 1; // CAN ID — change to yours
+
+    // Mechanism geometry. estimateMOI treats the arm as a uniform rod, so its
+    // length and mass are all the physics model needs.
+    public static final double kGearRatio = 50.0; // rotor : arm
+    public static final Distance kArmLength = Inches.of(20);
+    public static final Mass kArmMass = Kilograms.of(3.0);
+    
+    
+    // How far it can swing. Zero is horizontal, and that is not a free choice.
+    public static final Angle kMinAngle = Degrees.of(-20);
+    public static final Angle kMaxAngle = Degrees.of(180);
+
+    public static final AngularVelocity kMaxVelocity = DegreesPerSecond.of(180);
+    public static final AngularAcceleration kMaxAcceleration =
+        DegreesPerSecondPerSecond.of(360);
+
+    // The model: what this arm costs to hold, to move, and to speed up.
+    public static final double kArmKG = 0.25; // volts to hold it out horizontal
+    public static final double kArmKV = 6.0; // volts per arm rotation/sec
+    public static final double kArmKA = 0.055; // volts per arm rotation/sec^2
+    // The trim: whatever the model got wrong.
+    public static final double kArmKP = 60.0; // volts per rotation of error
+
+    // Where the operator actually wants it
+    public static final Angle kIntake = Degrees.of(-20);
+    public static final Angle kStowed = Degrees.of(90);
+
+    public static final Angle kTolerance = Degrees.of(2);
+  }
+
+
   // One CAN ID + one magnet offset per corner, all named, instead of
   // literals baked into the array in Drivetrain.
   public static final class DriveConstants {
