@@ -108,12 +108,30 @@ public class Robot extends LoggedOpModeRobot {
     // every command that moves a mechanism, and a state that didn't change
     // gives whileTrue no new edge to start from. This way, enabling the robot
     // is that edge.
-    superstructure.inState(SuperstructureState.GROUNDCONEINTAKING)
+
+    //intakes
+    superstructure.inState(SuperstructureState.INTAKELOW)
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.intakeMotion());
-    superstructure.inState(SuperstructureState.CONESCORELOW)
+    superstructure.inState(SuperstructureState.INTAKEMID)
+        .and(RobotState::isEnabled)
+        .whileTrue(superstructure.intakeMotion());
+    superstructure.inState(SuperstructureState.INTAKEHIGH)
+        .and(RobotState::isEnabled)
+        .whileTrue(superstructure.intakeMotion());
+
+    //scoring
+    superstructure.inState(SuperstructureState.SCORELOW)
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.scoreMotion());
+    superstructure.inState(SuperstructureState.SCOREMID)
+        .and(RobotState::isEnabled)
+        .whileTrue(superstructure.scoreMotion());
+    superstructure.inState(SuperstructureState.SCOREHIGH)
+        .and(RobotState::isEnabled)
+        .whileTrue(superstructure.scoreMotion());
+
+    //idle
     superstructure.inState(SuperstructureState.IDLE)
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.idleMotion());
