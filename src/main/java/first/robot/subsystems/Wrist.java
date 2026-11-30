@@ -42,7 +42,7 @@ public class Wrist implements Mechanism {
     Logger.recordOutput("Wrist/AtGoal", atGoal());
 
     m_ligament.setAngle(toDrawingAngle(Degrees.of(m_inputs.angleDegrees)));
-    m_ligament.setColor(atGoal() ? ElevatorConstants.kAtGoalColor : ElevatorConstants.kMovingColor);
+    m_ligament.setColor(atGoal() ? WristConstants.kAtGoalColor : WristConstants.kMovingColor);
   }
 
   public Command goToAngle(Angle angle) {

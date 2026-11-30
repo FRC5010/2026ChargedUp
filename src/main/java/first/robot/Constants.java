@@ -81,6 +81,8 @@ public final class Constants {
     public static final Angle kStowed = Degrees.of(90);
 
     public static final Angle kTolerance = Degrees.of(2);
+        public static final Color8Bit kMovingColor = new Color8Bit(Color.RED);
+    public static final Color8Bit kAtGoalColor = new Color8Bit(Color.BLUE);
   }
 
   // One CAN ID + one magnet offset per corner, all named, instead of
@@ -207,8 +209,8 @@ public final class Constants {
     public static final Distance kDrumRadius = Inches.of(1.0);
     public static final Mass kCarriageMass = Kilograms.of(5.0); // carriage + anything riding on it
 
-    public static final Distance kMinHeight = Meters.of(0.0);
-    public static final Distance kMaxHeight = Meters.of(1.5);
+    public static final Distance kMinHeight = Meters.of(0.5);
+    public static final Distance kMaxHeight = Meters.of(2.5);
 
     public static final LinearVelocity kMaxVelocity = MetersPerSecond.of(1.0);
     public static final LinearAcceleration kMaxAcceleration = MetersPerSecondPerSecond.of(2.0);
@@ -237,7 +239,7 @@ public final class Constants {
     public static final Distance kBottomLimitHeight = Centimeters.of(1);
     public static final Voltage kHomingVolts = Volts.of(-0.7);
     /** Sim only: where the carriage physically sits at power-on. */
-    public static final Distance kSimStartHeight = Centimeters.of(35);
+    public static final Distance kSimStartHeight = Centimeters.of(85);
     public static final Angle kCarriageAngle = Degrees.of(90);
   }
 

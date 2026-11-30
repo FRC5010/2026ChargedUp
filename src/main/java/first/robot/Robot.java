@@ -24,6 +24,7 @@ import first.robot.subsystems.Localizer;
 import first.robot.subsystems.Superstructure;
 import first.robot.subsystems.SuperstructureState;
 import first.robot.subsystems.VisionPoseProvider;
+import first.robot.subsystems.Wrist;
 import first.robot.subsystems.mechanisms.Arm.Arm;
 
 
