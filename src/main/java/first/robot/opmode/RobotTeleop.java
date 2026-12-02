@@ -50,7 +50,7 @@ public class RobotTeleop extends PeriodicOpMode {
 
     // Tap the bottom face button to turn and face 90°; the right face button for
     // 0°.
-    robot.driverController.faceDown().onTrue(robot.drivetrain.turnToHeading(90));
+    robot.driverController.faceDown().onTrue(robot.superstructure.intakeMotion());
     robot.driverController.faceRight().onTrue(robot.drivetrain.turnToHeading(0));
     robot.driverController.dpadDown().onTrue(robot.elevator.goToHeight(ElevatorConstants.kStowed));
     robot.driverController.dpadRight().onTrue(robot.elevator.goToHeight(ElevatorConstants.kScoreMid));

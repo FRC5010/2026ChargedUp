@@ -2,16 +2,15 @@ package first.robot.subsystems;
 
 import static org.wpilib.units.Units.Seconds;
 
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
 import org.wpilib.math.filter.Debouncer;
-import first.robot.subsystems.mechanisms.Arm.Arm;
-
-import org.littletonrobotics.junction.Logger;
 
 import first.robot.Constants.ArmConstants;
 import first.robot.Constants.ElevatorConstants;
+import first.robot.subsystems.mechanisms.Arm.Arm;
 
 public class Superstructure {
   private final Elevator m_elevator;
@@ -114,18 +113,40 @@ public class Superstructure {
     // --- Motion: inState-bound, unguarded, because arriving already means yes. ---
 
   /** Both steps require Arm — the same Mechanism — so this has to be a sequence, not a parallel. */
-  public Command intakeMotion() {
-    return Command.sequence(
+  public Command intakeMotion(char level) {
+    switch (level) {
+
+
+      case 'l' : return Command.sequence(
+              m_arm.goToAngle(ArmConstants.kIntake),
+              m_arm.runRoller(ArmConstants.kIntakeSpeed))
+          .named("IntakeLow");
+
+
+      case 'm' : return Command.sequence(
             m_arm.goToAngle(ArmConstants.kIntake),
             m_arm.runRoller(ArmConstants.kIntakeSpeed))
         .named("Intake Motion");
+
+
+      case 'h' : return Command.sequence(
+            m_arm.goToAngle(ArmConstants.kIntake),
+            m_arm.runRoller(ArmConstants.kIntakeSpeed))
+        .named("Intake Motion");
+
+
+      default : return Command.sequence(
+            m_arm.goToAngle(ArmConstants.kIntake),
+            m_arm.runRoller(ArmConstants.kIntakeSpeed))
+        .named("Intake Motion");
+    }
   }
 
   /**
    * The handoff — the thing Lesson 22 did without being able to name it. Arm
    * and elevator require different Mechanisms, so this may run in parallel.
    */
-  public Command handoffMotion() {
+  public Command handoffMotion(char level) {
     return Command.parallel(
             m_arm.goToAngle(ArmConstants.kStowed),
             m_elevator.goToHeight(ElevatorConstants.kScoreMid))
