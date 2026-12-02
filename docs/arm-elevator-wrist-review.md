@@ -21,11 +21,11 @@ Reviewed against `main` at `e4ebbed` ("Some constant changes"), 2026-12-01.
 |---|----------|--------|
 | D1 | Arm angle reference | **Answered:** 0° = elevator flat, pointing forward; 90° = straight up. This matches how `Arm_Cosine` and `SingleJointedArmSim` define 0°. |
 | D2 | Wrist angle reference | **Answered:** relative to the elevator. Its angle to the floor is `arm + wrist`. |
-| D3 | What wrist 0° looks like | **Assumed, please confirm:** in line with the elevator. This is what makes "pivoted down" (-90°) point straight at the floor when the arm is flat, which is how I read your description. |
+| D3 | What wrist 0° looks like | **Answered:** in line with the elevator. |
 | D4 | Pivot height and wrist length | **Answered:** pivot 8 in (0.2032 m) off the floor. The wrist just touches the floor when pivoted down (arm 0°, wrist -90°), so the **wrist length is also 8 in**. `WristConstants.kArmLength` is 20 in today. |
 | D5 | Where the intake is | **Answered:** at the end of the wrist. Keep the game-piece logic; only its "can I reach the floor?" test changes (5.6). |
-| D6 | Can moves hit the robot frame or bumper? | **Floor: no.** A sweep of every reachable pose (arm 0–90° in 1° steps, wrist -90–135° in 1° steps, elevator 0.5–2.0 m in 0.1 m steps) finds a lowest intake-tip height of exactly 0 m, at arm 0°, wrist -90°. **Frame and bumper: still open**, see 5.3. |
-| D7 | **New:** where is the arm pivot front-to-back, measured from the robot center? | **Open.** The sim needs it to place the intake tip on the field (5.6). |
+| D6 | Can moves hit the floor, frame or bumper? | **Floor: no.** A sweep of every reachable pose (arm 0–90° in 1° steps, wrist -90–135° in 1° steps, elevator 0.5–2.0 m in 0.1 m steps) finds a lowest intake-tip height of exactly 0 m, at arm 0°, wrist -90°. **Frame and bumper: no** (answered), though the dimensions are estimates. |
+| D7 | Where is the arm pivot front-to-back? | **Answered:** placed so that with the arm flat, the elevator fully retracted (0.5 m) and the wrist pointing down, the intake tip is at the front of the robot. So the pivot is **0.5 m behind the front of the robot**. See 2.4 for which "front" I used. |
 
 ---
 
@@ -66,7 +66,11 @@ Reviewed against `main` at `e4ebbed` ("Some constant changes"), 2026-12-01.
 - [ ] **2.4 Wrist length and naming.**
   - Set the wrist length to **8 in** (it is 20 in today). This also feeds the wrist sim's moment of inertia.
   - Optional: rename `kArmLength`/`kArmMass`/`kArmKG...` in `WristConstants` to `kLength`/`kMass`/`kKG...`. The copied "Arm" names make it easy to edit the wrong block.
-  - Add `kPivotHeight = Inches.of(8)` for the arm pivot. A new `RobotGeometry` or `VisualizerConstants` class is a good home for it.
+  - Add the arm pivot location as constants. A new `RobotGeometry` class is a good home for them.
+    - `kPivotHeight = Inches.of(8)`
+    - `kPivotForward = kBumperLength / 2 − ElevatorConstants.kMinHeight`, the pivot's distance ahead of the robot center (negative means behind it).
+  - **Derive `kPivotForward` rather than typing a number.** Then if the bumper size or minimum extension estimate changes, the pivot moves with it. With today's 30 in bumper this works out to 0.381 − 0.5 = **−0.119 m**, about 12 cm behind the robot center.
+  - **Which "front" I used:** the outer bumper edge, from the existing `kBumperLength` constant. If you meant the frame instead, swap in a frame-length constant. `DriveConstants.kHalfLength` (0.3 m) is half the distance between wheel centers, not the frame edge, so don't use it for this.
 
 - [ ] **2.5 Elevator travel.** `ElevatorConstants.kMaxHeight = 2.5 m` (line 213). Change it to **2.0 m**. `kMinHeight = 0.5 m` is already correct.
 
@@ -224,7 +228,8 @@ That is intentional in the lesson: the encoder doesn't know yet. But it only cle
 
   - **The floor can't be hit within the limits.** `ext·sin(arm)` is never negative for arm 0–90°. `sin(arm + wrist)` only reaches -1 at arm 0°, wrist -90°, which is exactly floor contact. The sweep agrees. So once the section 2 limits are fixed, moving all three joints in parallel is safe *with respect to the floor*.
   - This depends on the limits staying as they are. Keep a test that sweeps all poses and asserts `tipHeight >= 0` (section 7), so a future change to the limits or the wrist length fails the test.
-  - **Still open (D6):** whether the wrist can hit the robot's own frame or bumper. The riskiest case is wrist 90–135° with the arm low, folding back toward the robot. If it can, sequence those moves: tuck the wrist, then move the arm, then the elevator, then the final wrist angle.
+  - **Frame and bumper: you've said nothing is hit even at the wrist's max**, so the state motions can move arm, elevator and wrist in parallel. Separate mechanisms in `Command.parallel` already work, as `idleMotion` shows.
+  - Because the dimensions are estimates, keep the clearance test driven by the constants rather than hard-coded numbers. Then a measurement change re-runs the safety check automatically. If a real collision turns up later, the fix is to put those moves in a fixed order (tuck the wrist, move the arm, move the elevator, final wrist angle), not to change the limits.
 
 - [ ] **5.4 Validate every state's numbers against the limits.**
   - `IDLE` asks for an elevator at 0.0 m (`SuperstructureData.java:14-15`).
@@ -240,7 +245,13 @@ That is intentional in the lesson: the encoder doesn't know yet. But it only cle
 - [ ] **5.6 Sim "catch a game piece": keep the logic, change the reach test.**
   The idea stays the same: roller pulling in, intake able to reach a piece, piece really there, then the beam break reads true. Two parts of the "can reach" test need to change:
   - **Height.** `ArmIOSim` only catches when `m_model.getAngle() < 0` (`ArmIOSim.java:75`). With the arm range 0–90° that is never true, so no piece would ever be picked up. Replace it with "intake tip is near the floor": `tipHeight < 0.05 m`, using the 5.3 formula (the 5 cm tolerance is just a suggestion). In practice this means arm near 0° and wrist near -90°.
-  - **Front-to-back position.** `inReach` (`ArmIOSim.java:111-116`) checks for a piece in a 0.5 m box just inside the front bumper. But the intake tip sits `ext·cos(arm) + 0.2032·cos(arm + wrist)` ahead of the pivot, and with the elevator at its 0.5 m minimum that is at least 0.5 m. Center the box on the tip's actual field position instead. That needs the pivot's position from the robot center (D7).
+  - **Front-to-back position.** `inReach` (`ArmIOSim.java:111-116`) checks a box from `kHalfLength − 0.5` to `kHalfLength` (−0.2 m to +0.3 m from the robot center), which is behind the bumper. The intake tip is actually here, in the robot's own frame:
+
+    `tipForward = kPivotForward + ext·cos(arm) + 0.2032·cos(arm + wrist)`
+
+    At the pickup pose (arm 0°, elevator 0.5 m, wrist −90°) that is exactly the front bumper edge, +0.381 m, which matches your description. Extending the elevator while still pointing down moves the tip forward by the same amount.
+
+    Center the pickup box on `tipForward` and reuse the constants that already exist: `|pieceX − tipForward| < kIntakeReach / 2` and `|pieceY| < kIntakeWidth / 2` (12 in and 24 in today).
   - **New inputs.** The height and position both need the elevator extension and the wrist angle, which `ArmIOSim` can't see today. Pass them in as suppliers, the same way the robot pose already is.
   - **Optional.** Since the intake is on the wrist, the roller and beam break could move from `ArmIO`/`ArmIOTalonFX`/`ArmIOSim` to the wrist classes, and `Superstructure` would read `wrist.hasGamePiece()`. This is organization only; behavior is the same either way.
   - **Cleanup.** The `public boolean hasGamePiece = false;` in the `ArmIO` interface (`ArmIO.java:22`) is an unused interface constant and can be deleted.
@@ -290,6 +301,7 @@ These run on a laptop with no hardware, using the JUnit 5 already configured in 
 5. **No duplicate CAN IDs** across all `*Port` constants that share the `CAN_S0` bus.
 6. **Drawing math (pure static function).** Use the sanity-check table in 3.1. For example, arm 0°, elevator 0.5 m, wrist -90° gives an intake tip at (0.5 m forward, 0.0 m up), within a millimeter.
 7. **Floor clearance (pure static function, from 5.3).** Sweep arm, wrist and elevator across their limits and assert `tipHeight >= -0.001` (a millimeter of rounding tolerance). Also assert the single pose arm 0°, wrist -90° gives about 0 m, which proves the 8 in wrist length matches the 8 in pivot height.
+8. **Pickup point is at the front of the robot.** At arm 0°, elevator at `kMinHeight`, wrist -90°: `tipForward == kBumperLength / 2` and `tipHeight == 0`. This pins down the pivot placement you described, so a change to any of those estimates that breaks it fails a test.
 
 Some classes need WPILib's native libraries when loaded. `Constants.kCurrentMode` calls `RobotBase.isReal()`, and I did not check whether that needs them. The WPILib Gradle test setup (`wpi.java.configureTestTasks`) is meant to provide them. I could not run JUnit itself here because Maven Central rate-limited the JUnit download, so I ran checks 1–5 as a plain Java program instead (Appendix A).
 
@@ -302,7 +314,7 @@ Some classes need WPILib's native libraries when loaded. `Constants.kCurrentMode
 3. Fix the section 2 constants and 4.1 (sim switch). Tests 1–5 should now pass.
 4. Build the section 3 visualizer and remove the drawing code from the subsystems. Run the sim and check the picture by hand: move each joint to its min and max and confirm the drawing stops there.
 5. Fix the homing flow (4.2–4.4), then add the elevator soft limits (4.5).
-6. Superstructure: add the wrist and per-state poses (5.1, 5.2), add validation (5.4), then decide on move ordering (5.3) once D6 is answered.
+6. Superstructure: add the wrist and per-state poses (5.1, 5.2), add validation (5.4). Parallel moves are fine (5.3); keep the clearance tests.
 7. Physics improvements (section 6) when the team gets to tuning.
 
 ---
