@@ -11,11 +11,10 @@ import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.units.measure.Angle;
-import org.wpilib.util.Color8Bit;
 
 import first.robot.Constants;
 import first.robot.Constants.ArmConstants;
-import first.robot.Constants.ElevatorConstants;
+import first.robot.Constants.VisualizerConstants;
 import first.robot.subsystems.Elevator;
 
 /**
@@ -60,7 +59,7 @@ public class Arm implements Mechanism {
     Logger.recordOutput("Arm/AtGoal", atGoal());
 
     m_ligament.setAngle(toDrawingAngle(Degrees.of(m_inputs.angleDegrees)));
-    m_ligament.setColor(atGoal() ? ElevatorConstants.kAtGoalColor : ElevatorConstants.kMovingColor);
+    m_ligament.setColor(atGoal() ? VisualizerConstants.kAtGoalColor : VisualizerConstants.kMovingColor);
   }
 
   /**

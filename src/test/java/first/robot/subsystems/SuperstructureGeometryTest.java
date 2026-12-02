@@ -46,7 +46,7 @@ class SuperstructureGeometryTest {
     Distance height = SuperstructureGeometry.tipHeight(Degrees.of(90), ElevatorConstants.kMaxHeight, Degrees.of(0));
     double expected = Constants.RobotGeometry.kPivotHeight.in(Meters)
         + ElevatorConstants.kMaxHeight.in(Meters)
-        + WristConstants.kArmLength.in(Meters);
+        + WristConstants.kWristLength.in(Meters);
     assertEquals(expected, height.in(Meters), kMillimeter);
   }
 

@@ -59,22 +59,22 @@ public final class Constants {
     // Mechanism geometry. estimateMOI treats the arm as a uniform rod, so its
     // length and mass are all the physics model needs.
     public static final double kGearRatio = 50.0; // rotor : arm
-    public static final Distance kArmLength = Inches.of(20);
-    public static final Mass kArmMass = Kilograms.of(3.0);
+    public static final Distance kWristLength = Inches.of(8);
+    public static final Mass kWristMass = Kilograms.of(3.0);
 
     // How far it can swing. Zero is horizontal, and that is not a free choice.
-    public static final Angle kMinAngle = Degrees.of(-20);
-    public static final Angle kMaxAngle = Degrees.of(180);
+    public static final Angle kMinAngle = Degrees.of(-90);
+    public static final Angle kMaxAngle = Degrees.of(135);
 
     public static final AngularVelocity kMaxVelocity = DegreesPerSecond.of(180);
     public static final AngularAcceleration kMaxAcceleration = DegreesPerSecondPerSecond.of(360);
 
     // The model: what this arm costs to hold, to move, and to speed up.
-    public static final double kArmKG = 0.25; // volts to hold it out horizontal
-    public static final double kArmKV = 6.0; // volts per arm rotation/sec
-    public static final double kArmKA = 0.055; // volts per arm rotation/sec^2
+    public static final double kWristKG = 0.25; // volts to hold it out horizontal
+    public static final double kWristKV = 6.0; // volts per wrist rotation/sec
+    public static final double kWristKA = 0.055; // volts per wrist rotation/sec^2
     // The trim: whatever the model got wrong.
-    public static final double kArmKP = 60.0; // volts per rotation of error
+    public static final double kWristKP = 60.0; // volts per rotation of error
 
     // Where the operator actually wants it
     public static final Angle kIntake = Degrees.of(-20);
@@ -169,8 +169,8 @@ public final class Constants {
     public static final Distance kArmLength = Inches.of(20);
     public static final Mass kArmMass = Kilograms.of(3.0);
 
-    public static final Angle kMinAngle = Degrees.of(-20);
-    public static final Angle kMaxAngle = Degrees.of(180);
+    public static final Angle kMinAngle = Degrees.of(0);
+    public static final Angle kMaxAngle = Degrees.of(90);
 
     public static final AngularVelocity kMaxVelocity = DegreesPerSecond.of(180);
     public static final AngularAcceleration kMaxAcceleration = DegreesPerSecondPerSecond.of(360);
@@ -179,7 +179,7 @@ public final class Constants {
     public static final double kArmKA = 0.055;
     public static final double kArmKP = 60.0;
 
-    public static final Angle kIntake = Degrees.of(-20);
+    public static final Angle kIntake = Degrees.of(5);
     public static final Angle kStowed = Degrees.of(90);
 
     public static final Angle kTolerance = Degrees.of(2);
@@ -202,7 +202,13 @@ public final class Constants {
         new Translation2d(6.0, 3.8),
     };
   }
-
+  public static final class VisualizerConstants{
+    public static final Distance kDisplayWidth = Meters.of(4.0);
+    public static final Distance kDisplayHeight = Meters.of(2.0);
+    public static final Distance kEffectorLength = Centimeters.of(25);
+    public static final Color8Bit kMovingColor = new Color8Bit(Color.ORANGE);
+    public static final Color8Bit kAtGoalColor = new Color8Bit(Color.LIME_GREEN);
+  }
   public static final class ElevatorConstants {
     public static final int kMotorPort = 20; // CAN ID — change to yours
     public static final double kGearRatio = 12.0; // motor rotations per drum rotation
@@ -210,7 +216,7 @@ public final class Constants {
     public static final Mass kCarriageMass = Kilograms.of(5.0); // carriage + anything riding on it
 
     public static final Distance kMinHeight = Meters.of(0.5);
-    public static final Distance kMaxHeight = Meters.of(2.5);
+    public static final Distance kMaxHeight = Meters.of(2.0);
 
     public static final LinearVelocity kMaxVelocity = MetersPerSecond.of(1.0);
     public static final LinearAcceleration kMaxAcceleration = MetersPerSecondPerSecond.of(2.0);
@@ -220,23 +226,19 @@ public final class Constants {
     public static final double kElevatorKA = 0.003; // volts per drum rotation/sec^2
     public static final double kElevatorKP = 20.0; // volts per drum rotation of error — the trim
 
-    public static final Distance kStowed = Meters.of(0.02);
+    public static final Distance kStowed = kMinHeight;
     public static final Distance kScoreMid = Meters.of(0.75);
     public static final Distance kScoreHigh = Meters.of(1.45);
 
     public static final Distance kTolerance = Centimeters.of(2);
 
     // The stick-figure view. The canvas is measured in meters, like the field.
-    public static final Distance kDisplayWidth = Meters.of(4.0);
-    public static final Distance kDisplayHeight = Meters.of(2.0);
-    public static final Distance kEffectorLength = Centimeters.of(25);
-    public static final Color8Bit kMovingColor = new Color8Bit(Color.ORANGE);
-    public static final Color8Bit kAtGoalColor = new Color8Bit(Color.LIME_GREEN);
+    
 
     // Homing. The switch sits at the bottom of the frame; when it trips, the
     // carriage is at kBottomLimitHeight whatever the encoder currently believes.
     public static final int kBottomLimitChannel = 0; // DIO — change to yours
-    public static final Distance kBottomLimitHeight = Centimeters.of(1);
+    public static final Distance kBottomLimitHeight = Centimeters.of(kMinHeight.in(Centimeters)+1);
     public static final Voltage kHomingVolts = Volts.of(-0.7);
     /** Sim only: where the carriage physically sits at power-on. */
     public static final Distance kSimStartHeight = Centimeters.of(85);

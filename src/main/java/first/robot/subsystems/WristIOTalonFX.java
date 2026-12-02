@@ -31,11 +31,11 @@ public class WristIOTalonFX implements WristIO {
     TalonFXConfiguration config = new TalonFXConfiguration();
 
     config.Feedback.SensorToMechanismRatio = WristConstants.kGearRatio;
-    config.Slot0.kG = WristConstants.kArmKG;
+    config.Slot0.kG = WristConstants.kWristKG;
     config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
-    config.Slot0.kV = WristConstants.kArmKV;
-    config.Slot0.kA = WristConstants.kArmKA;
-    config.Slot0.kP = WristConstants.kArmKP;
+    config.Slot0.kV = WristConstants.kWristKV;
+    config.Slot0.kA = WristConstants.kWristKA;
+    config.Slot0.kP = WristConstants.kWristKP;
 
     config.MotionMagic.MotionMagicCruiseVelocity = WristConstants.kMaxVelocity.in(RotationsPerSecond);
     config.MotionMagic.MotionMagicAcceleration =

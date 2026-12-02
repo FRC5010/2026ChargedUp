@@ -27,7 +27,7 @@ public final class SuperstructureGeometry {
     return Meters.of(
         RobotGeometry.kPivotHeight.in(Meters)
             + extension.in(Meters) * Math.sin(armRad)
-            + WristConstants.kArmLength.in(Meters) * Math.sin(wristWorldRad));
+            + WristConstants.kWristLength.in(Meters) * Math.sin(wristWorldRad));
   }
 
   /** Intake tip distance ahead of the robot center (negative = behind it). */
@@ -37,6 +37,6 @@ public final class SuperstructureGeometry {
     return Meters.of(
         RobotGeometry.kPivotForward.in(Meters)
             + extension.in(Meters) * Math.cos(armRad)
-            + WristConstants.kArmLength.in(Meters) * Math.cos(wristWorldRad));
+            + WristConstants.kWristLength.in(Meters) * Math.cos(wristWorldRad));
   }
 }

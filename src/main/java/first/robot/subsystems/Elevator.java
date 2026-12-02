@@ -3,18 +3,20 @@ package first.robot.subsystems;
 import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Volts;
+
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
+import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
+import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.measure.Distance;
-import org.littletonrobotics.junction.Logger;
-import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 
 import first.robot.Constants;
 import first.robot.Constants.ElevatorConstants;
-import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
-import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
+import first.robot.Constants.VisualizerConstants;
 
 /**
  * Scoring elevator: Motion Magic profiles the move, Slot0's feedforward model
@@ -31,9 +33,9 @@ public class Elevator implements Mechanism {
   private Distance m_goal = ElevatorConstants.kStowed;
   // The picture: a canvas, one point anchored to it, and a chain of segments.
   private final LoggedMechanism2d m_mechanism = new LoggedMechanism2d(
-      ElevatorConstants.kDisplayWidth, ElevatorConstants.kDisplayHeight);
+      VisualizerConstants.kDisplayWidth, VisualizerConstants.kDisplayHeight);
   private final LoggedMechanismRoot2d m_base = m_mechanism.getRoot(
-      "Base", ElevatorConstants.kDisplayWidth.in(Meters) / 2, 0);
+      "Base", VisualizerConstants.kDisplayWidth.in(Meters) / 2, 0);
   /** Straight up from the base. Its length is the carriage height. */
   private final LoggedMechanismLigament2d m_carriage = m_base.append(
       new LoggedMechanismLigament2d("Carriage", Meters.of(0), Degrees.of(90)));
@@ -57,7 +59,7 @@ public class Elevator implements Mechanism {
     // like every number above: the log is a snapshot of the drawing right now.
     m_carriage.setLength(m_inputs.heightMeters);
 
-    m_carriage.setColor(atGoal() ? ElevatorConstants.kAtGoalColor : ElevatorConstants.kMovingColor);
+    m_carriage.setColor(atGoal() ? VisualizerConstants.kAtGoalColor : VisualizerConstants.kMovingColor);
     Logger.recordOutput("Elevator/Mechanism", m_mechanism);
     Telemetry.log("Mechanism", m_mechanism);
   }

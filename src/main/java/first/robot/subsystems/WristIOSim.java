@@ -19,8 +19,8 @@ public class WristIOSim extends WristIOTalonFX {
       DCMotor.getKrakenX60(1),
       WristConstants.kGearRatio,
       SingleJointedArmSim.estimateMOI(
-          WristConstants.kArmLength.in(Meters), WristConstants.kArmMass.in(Kilograms)),
-      WristConstants.kArmLength.in(Meters),
+          WristConstants.kWristLength.in(Meters), WristConstants.kWristMass.in(Kilograms)),
+      WristConstants.kWristLength.in(Meters),
       WristConstants.kMinAngle.in(Radians),
       WristConstants.kMaxAngle.in(Radians),
       true, 
