@@ -116,7 +116,6 @@ public class Superstructure {
   public Command intakeMotion(char level) {
     switch (level) {
 
-
       case 'l' : return Command.sequence(
               m_arm.goToAngle(ArmConstants.kIntake),
               m_arm.runRoller(ArmConstants.kIntakeSpeed))
@@ -148,8 +147,8 @@ public class Superstructure {
    */
   public Command handoffMotion(char level) {
     return Command.parallel(
-            m_arm.goToAngle(ArmConstants.kStowed),
-            m_elevator.goToHeight(ElevatorConstants.kScoreMid))
+            m_arm.goToAngle(SuperstructureState.INTAKELOW.armAngle()),
+            m_elevator.goToHeight(SuperstructureState.INTAKELOW.armDistance()))
         .named("Handoff Motion");
   }
 
@@ -161,8 +160,8 @@ public class Superstructure {
   /** Back to neutral: arm stowed, elevator down. */
   public Command idleMotion() {
     return Command.parallel(
-            m_arm.goToAngle(ArmConstants.kStowed),
-            m_elevator.goToHeight(ElevatorConstants.kStowed))
+            m_arm.goToAngle(SuperstructureState.IDLE.armAngle()),
+            m_elevator.goToHeight(SuperstructureState.IDLE.armDistance()))
         .named("Idle Motion");
   }
 

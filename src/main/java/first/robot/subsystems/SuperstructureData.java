@@ -59,4 +59,16 @@ public class SuperstructureData {
         this.armAngle = _armAngle;
         this.armDistance = _armDistance;
     }
+
+    public Angle armAngle() {
+        return armAngle;
+    }
+
+    public Distance armDistance() {
+        return armDistance;
+    }
+
+    public Angle wristAngle() {
+        return wristAngle;
+    }
 }

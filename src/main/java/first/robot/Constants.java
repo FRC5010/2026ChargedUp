@@ -53,6 +53,38 @@ public final class Constants {
   public static final Mode kSimMode = Mode.SIM;
   public static final Mode kCurrentMode = RobotBase.isReal() ? Mode.REAL : kSimMode;
 
+  public static final class WristConstants {
+    public static final int kPivotMotorPort = 1; // CAN ID — change to yours
+
+    // Mechanism geometry. estimateMOI treats the arm as a uniform rod, so its
+    // length and mass are all the physics model needs.
+    public static final double kGearRatio = 50.0; // rotor : arm
+    public static final Distance kArmLength = Inches.of(20);
+    public static final Mass kArmMass = Kilograms.of(3.0);
+
+    // How far it can swing. Zero is horizontal, and that is not a free choice.
+    public static final Angle kMinAngle = Degrees.of(-20);
+    public static final Angle kMaxAngle = Degrees.of(180);
+
+    public static final AngularVelocity kMaxVelocity = DegreesPerSecond.of(180);
+    public static final AngularAcceleration kMaxAcceleration = DegreesPerSecondPerSecond.of(360);
+
+    // The model: what this arm costs to hold, to move, and to speed up.
+    public static final double kArmKG = 0.25; // volts to hold it out horizontal
+    public static final double kArmKV = 6.0; // volts per arm rotation/sec
+    public static final double kArmKA = 0.055; // volts per arm rotation/sec^2
+    // The trim: whatever the model got wrong.
+    public static final double kArmKP = 60.0; // volts per rotation of error
+
+    // Where the operator actually wants it
+    public static final Angle kIntake = Degrees.of(-20);
+    public static final Angle kStowed = Degrees.of(90);
+
+    public static final Angle kTolerance = Degrees.of(2);
+        public static final Color8Bit kMovingColor = new Color8Bit(Color.RED);
+    public static final Color8Bit kAtGoalColor = new Color8Bit(Color.BLUE);
+  }
+
   // One CAN ID + one magnet offset per corner, all named, instead of
   // literals baked into the array in Drivetrain.
   public static final class DriveConstants {
@@ -68,8 +100,8 @@ public final class Constants {
     public static final int kBackRightDrivePort = 7;
     public static final int kBackRightSteerPort = 8;
     public static final int kBackRightCancoderPort = 12;
-    public static final int kGyroPort = 0;     
-    public static final Distance kEffectorLength = Centimeters.of(25);          // CAN ID — change to yours
+    public static final int kGyroPort = 0;
+    public static final Distance kEffectorLength = Centimeters.of(25); // CAN ID — change to yours
 
     // Magnet offsets (rotations) — measure with Phoenix Tuner X, change to yours.
     public static final double kFrontLeftMagnetOffset = 0.0;
@@ -92,8 +124,8 @@ public final class Constants {
 
     // Kraken X60 free speed ≈ 6065 RPM = 101.08 rotations/sec. Divide by the gear
     // ratio, multiply by circumference → meters/sec. About 4.8 m/s for our numbers.
-    public static final LinearVelocity kMaxSpeed =
-        MetersPerSecond.of(101.08 / kDriveGearRatio * kWheelCircumferenceMeters);
+    public static final LinearVelocity kMaxSpeed = MetersPerSecond
+        .of(101.08 / kDriveGearRatio * kWheelCircumferenceMeters);
 
     // How fast the chassis may spin at full stick — one full rotation per second.
     public static final AngularVelocity kMaxAngularSpeed = RotationsPerSecond.of(1.0);
@@ -155,7 +187,7 @@ public final class Constants {
     public static final double kIntakeSpeed = 0.6;
     public static final double kEjectSpeed = -0.6;
 
-        // The beam break: an infrared beam across the throat of the intake, broken
+    // The beam break: an infrared beam across the throat of the intake, broken
     // when a game piece is actually sitting where it belongs.
     public static final int kBeamBreakChannel = 1; // DIO — change to yours
     public static final Time kBeamDebounce = Seconds.of(0.1);
@@ -171,45 +203,45 @@ public final class Constants {
     };
   }
 
-public static final class ElevatorConstants {
-  public static final int kMotorPort = 20; // CAN ID — change to yours
-  public static final double kGearRatio = 12.0; // motor rotations per drum rotation
-  public static final Distance kDrumRadius = Inches.of(1.0);
-  public static final Mass kCarriageMass = Kilograms.of(5.0); // carriage + anything riding on it
+  public static final class ElevatorConstants {
+    public static final int kMotorPort = 20; // CAN ID — change to yours
+    public static final double kGearRatio = 12.0; // motor rotations per drum rotation
+    public static final Distance kDrumRadius = Inches.of(1.0);
+    public static final Mass kCarriageMass = Kilograms.of(5.0); // carriage + anything riding on it
 
-  public static final Distance kMinHeight = Meters.of(0.0);
-  public static final Distance kMaxHeight = Meters.of(1.5);
+    public static final Distance kMinHeight = Meters.of(0.5);
+    public static final Distance kMaxHeight = Meters.of(2.5);
 
-  public static final LinearVelocity kMaxVelocity = MetersPerSecond.of(1.0);
-  public static final LinearAcceleration kMaxAcceleration = MetersPerSecondPerSecond.of(2.0);
+    public static final LinearVelocity kMaxVelocity = MetersPerSecond.of(1.0);
+    public static final LinearAcceleration kMaxAcceleration = MetersPerSecondPerSecond.of(2.0);
 
-  public static final double kElevatorKG = 0.17; // volts to hold position against gravity
-  public static final double kElevatorKV = 1.42; // volts per drum rotation/sec
-  public static final double kElevatorKA = 0.003; // volts per drum rotation/sec^2
-  public static final double kElevatorKP = 20.0; // volts per drum rotation of error — the trim
+    public static final double kElevatorKG = 0.17; // volts to hold position against gravity
+    public static final double kElevatorKV = 1.42; // volts per drum rotation/sec
+    public static final double kElevatorKA = 0.003; // volts per drum rotation/sec^2
+    public static final double kElevatorKP = 20.0; // volts per drum rotation of error — the trim
 
-  public static final Distance kStowed = Meters.of(0.02);
-  public static final Distance kScoreMid = Meters.of(0.75);
-  public static final Distance kScoreHigh = Meters.of(1.45);
+    public static final Distance kStowed = Meters.of(0.02);
+    public static final Distance kScoreMid = Meters.of(0.75);
+    public static final Distance kScoreHigh = Meters.of(1.45);
 
-  public static final Distance kTolerance = Centimeters.of(2);
+    public static final Distance kTolerance = Centimeters.of(2);
 
-      // The stick-figure view. The canvas is measured in meters, like the field.
-    public static final Distance kDisplayWidth = Meters.of(1.0);
+    // The stick-figure view. The canvas is measured in meters, like the field.
+    public static final Distance kDisplayWidth = Meters.of(4.0);
     public static final Distance kDisplayHeight = Meters.of(2.0);
     public static final Distance kEffectorLength = Centimeters.of(25);
     public static final Color8Bit kMovingColor = new Color8Bit(Color.ORANGE);
     public static final Color8Bit kAtGoalColor = new Color8Bit(Color.LIME_GREEN);
 
-        // Homing. The switch sits at the bottom of the frame; when it trips, the
+    // Homing. The switch sits at the bottom of the frame; when it trips, the
     // carriage is at kBottomLimitHeight whatever the encoder currently believes.
     public static final int kBottomLimitChannel = 0; // DIO — change to yours
     public static final Distance kBottomLimitHeight = Centimeters.of(1);
     public static final Voltage kHomingVolts = Volts.of(-0.7);
     /** Sim only: where the carriage physically sits at power-on. */
-    public static final Distance kSimStartHeight = Centimeters.of(35);
+    public static final Distance kSimStartHeight = Centimeters.of(85);
     public static final Angle kCarriageAngle = Degrees.of(90);
-}
+  }
 
   /**
    * ====== NEXT LESSON: ADD CODE HERE ======
@@ -254,11 +286,28 @@ public static final class ElevatorConstants {
     public static final double kCrossTrackP = 2.0; // m/s per meter off the line
   }
 
-    // Physical facts a physics engine needs that pure motor math never did.
-  public static final Mass kRobotMass = Kilogram.of(45);          // with battery and bumpers
-  public static final Distance kBumperLength = Inches.of(30);      // front-to-back, over bumpers
-  public static final Distance kBumperWidth  = Inches.of(30);      // side-to-side, over bumpers
-  public static final Distance kWheelRadius  = Meters.of(DriveConstants.kWheelDiameterMeters / 2);
+  // Physical facts a physics engine needs that pure motor math never did.
+  public static final Mass kRobotMass = Kilogram.of(45); // with battery and bumpers
+  public static final Distance kBumperLength = Inches.of(30); // front-to-back, over bumpers
+  public static final Distance kBumperWidth = Inches.of(30); // side-to-side, over bumpers
+  public static final Distance kWheelRadius = Meters.of(DriveConstants.kWheelDiameterMeters / 2);
   /** Where the simulated robot is placed on the field at startup. */
   public static final Pose2d kSimStartingPose = new Pose2d(3, 3, new Rotation2d());
+
+  /**
+   * Where the arm pivot sits on the robot. The arm swings the whole elevator,
+   * and the wrist rides on the elevator's carriage.
+   */
+  public static final class RobotGeometry {
+    /** Arm pivot height above the floor. */
+    public static final Distance kPivotHeight = Inches.of(8);
+
+    /**
+     * Arm pivot distance ahead of the robot center (negative = behind it).
+     * Chosen so that with the arm flat, the elevator fully retracted and the
+     * wrist pointing straight down, the intake tip lands on the front bumper
+     * edge. Derived, not typed in, so it follows the bumper and elevator.
+     */
+    public static final Distance kPivotForward = kBumperLength.div(2).minus(ElevatorConstants.kMinHeight);
+  }
 }

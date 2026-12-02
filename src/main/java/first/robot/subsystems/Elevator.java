@@ -38,9 +38,6 @@ public class Elevator implements Mechanism {
   private final LoggedMechanismLigament2d m_carriage = m_base.append(
       new LoggedMechanismLigament2d("Carriage", Meters.of(0), Degrees.of(90)));
   /** Rides on top of the carriage. Lesson 20 puts a real arm here. */
-  private final LoggedMechanismLigament2d m_effector = m_carriage.append(
-      new LoggedMechanismLigament2d(
-          "Effector", ElevatorConstants.kEffectorLength, Degrees.of(-90)));
 
   public Elevator() {
     Scheduler.getDefault().addPeriodic(this::periodic);
