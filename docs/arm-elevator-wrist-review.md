@@ -290,7 +290,19 @@ None of these stop the drawing from being correct. They do mean gains tuned in s
 
 ---
 
-## 7. Suggested tests (write these first; they should fail before the fixes)
+## 7. Tests (written first; they fail until the fixes are made)
+
+**Status:** tests 1–5, 7 and 8 are in the repo and run with `./gradlew test`:
+
+- `src/test/java/first/robot/MechanismLimitsTest.java` (tests 1–3)
+- `src/test/java/first/robot/HardwareWiringTest.java` (tests 4–5)
+- `src/test/java/first/robot/subsystems/SuperstructureGeometryTest.java` (tests 7–8)
+
+The tip math they check is in `subsystems/SuperstructureGeometry.java`, and the pivot location is in `Constants.RobotGeometry`.
+
+On `main` today, 11 of 14 tests fail, each naming the bad value. With the section 1–2 fixes applied in a throwaway copy, all 14 pass.
+
+Test 6 should be written together with the visualizer it tests (section 3).
 
 These run on a laptop with no hardware, using the JUnit 5 already configured in `build.gradle`. Put them under `src/test/java/first/robot/`.
 
