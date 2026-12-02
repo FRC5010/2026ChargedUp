@@ -23,6 +23,7 @@ import first.robot.subsystems.Elevator;
 import first.robot.subsystems.Localizer;
 import first.robot.subsystems.Superstructure;
 import first.robot.subsystems.SuperstructureState;
+import first.robot.subsystems.SuperstructureVisualizer;
 import first.robot.subsystems.VisionPoseProvider;
 import first.robot.subsystems.Wrist;
 import first.robot.subsystems.mechanisms.Arm.Arm;
@@ -56,9 +57,10 @@ public class Robot extends LoggedOpModeRobot {
   // construction, so drivetrain must be built first — it already is, above.
   public final Localizer localizer = new Localizer(drivetrain);
   public final Elevator elevator = new Elevator();
-  public final Arm arm = new Arm(elevator, localizer::getPose);
-  public final Wrist wrist = new Wrist(elevator, localizer::getPose);
+  public final Arm arm = new Arm(localizer::getPose);
+  public final Wrist wrist = new Wrist(localizer::getPose);
   public final Superstructure superstructure = new Superstructure(elevator, arm);
+  public final SuperstructureVisualizer spvisualizer = new SuperstructureVisualizer(elevator, arm, wrist);
 
   /**
    * ====== NEXT LESSON: CHANGE THE CODE BELOW ======
@@ -72,40 +74,11 @@ public class Robot extends LoggedOpModeRobot {
 
   public final VisionPoseProvider camera = new VisionPoseProvider();
 
-    // Arm reads elevator.getCarriage() in its constructor, so elevator must be
-  // a finished object first — it already is, above. In simulation its intake
-  // also needs to know where the robot really is, which only drivetrain knows.
-
-
-  /**
-   * This function is run when the robot is first started up and should be used
-   * for any
-   * initialization code.
-   */
   public Robot() {
     Scheduler.getDefault().addEventListener(this::logCommandStart);
 
-    /**
-     * ====== NEXT LESSON: CHANGE THE CODE BELOW ======
-     * Build both cameras with LimelightPoseProvider.makeCamera — each one's name,
-     * mount
-     * position and the localizer's pose getter — then register each with the
-     * localizer.
-     */
     Autos.registerEventTriggers(); // once, for the whole program
 
-    // Motion that belongs to a state, bound to being in it. No guard here:
-    // being in the state at all means the state machine already said yes. The
-    // moment the state changes, whileTrue cancels the old motion. HOLDING has
-    // none — the elevator and arm are already where they need to be. These are
-    // made here, not in an opmode, so they hold in every opmode there is.
-    //
-    // "And enabled" keeps the motion alive across a disable. Disabling cancels
-    // every command that moves a mechanism, and a state that didn't change
-    // gives whileTrue no new edge to start from. This way, enabling the robot
-    // is that edge.
-
-    //intakes
     superstructure.inState(SuperstructureState.INTAKELOW)
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.intakeMotion('l'));
@@ -166,6 +139,7 @@ public class Robot extends LoggedOpModeRobot {
   @Override
   public void robotPeriodic() {
     Scheduler.getDefault().run();
+    spvisualizer.update();
   }
 
   private void logCommandStart(SchedulerEvent event) {

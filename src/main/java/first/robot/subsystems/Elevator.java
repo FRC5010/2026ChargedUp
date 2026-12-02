@@ -1,20 +1,16 @@
 package first.robot.subsystems;
 
-import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Volts;
+
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.measure.Distance;
-import org.littletonrobotics.junction.Logger;
-import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 
 import first.robot.Constants;
 import first.robot.Constants.ElevatorConstants;
-import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
-import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
 
 /**
  * Scoring elevator: Motion Magic profiles the move, Slot0's feedforward model
@@ -29,15 +25,6 @@ public class Elevator implements Mechanism {
   };
   private final ElevatorIOInputsAutoLogged m_inputs = new ElevatorIOInputsAutoLogged();
   private Distance m_goal = ElevatorConstants.kStowed;
-  // The picture: a canvas, one point anchored to it, and a chain of segments.
-  private final LoggedMechanism2d m_mechanism = new LoggedMechanism2d(
-      ElevatorConstants.kDisplayWidth, ElevatorConstants.kDisplayHeight);
-  private final LoggedMechanismRoot2d m_base = m_mechanism.getRoot(
-      "Base", ElevatorConstants.kDisplayWidth.in(Meters) / 2, 0);
-  /** Straight up from the base. Its length is the carriage height. */
-  private final LoggedMechanismLigament2d m_carriage = m_base.append(
-      new LoggedMechanismLigament2d("Carriage", Meters.of(0), Degrees.of(90)));
-  /** Rides on top of the carriage. Lesson 20 puts a real arm here. */
 
   public Elevator() {
     Scheduler.getDefault().addPeriodic(this::periodic);
@@ -52,14 +39,6 @@ public class Elevator implements Mechanism {
     m_io.updateInputs(m_inputs);
     Logger.processInputs("Elevator", m_inputs); // every reading, under Elevator/
     Logger.recordOutput("Elevator/GoalMeters", m_goal.in(Meters));
-    // The picture is built once and changed every tick; only the carriage
-    // changes, and the effector rides along with it for free. Then log it,
-    // like every number above: the log is a snapshot of the drawing right now.
-    m_carriage.setLength(m_inputs.heightMeters);
-
-    m_carriage.setColor(atGoal() ? ElevatorConstants.kAtGoalColor : ElevatorConstants.kMovingColor);
-    Logger.recordOutput("Elevator/Mechanism", m_mechanism);
-    Telemetry.log("Mechanism", m_mechanism);
   }
 
   /**
@@ -130,15 +109,6 @@ public class Elevator implements Mechanism {
    */
   public void setPositionMeters(double heightMeters) {
     m_io.setPositionMeters(heightMeters);
-  }
-
-  /**
-   * The mount point on top of the carriage. Anything appended here rides along.
-   */
-  /** Rides on top of the carriage. Lesson 20 puts a real arm here. */
-
-  public LoggedMechanismLigament2d getCarriage() {
-    return m_carriage;
   }
 
   /**
