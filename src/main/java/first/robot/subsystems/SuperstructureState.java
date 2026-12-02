@@ -46,7 +46,7 @@ public enum SuperstructureState {
         };
     }
 
-        public Angle armAngle() {
+    public Angle armAngle() {
         return m_SuperstructureData.armAngle();
     }
 

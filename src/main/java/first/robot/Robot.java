@@ -108,24 +108,24 @@ public class Robot extends LoggedOpModeRobot {
     //intakes
     superstructure.inState(SuperstructureState.INTAKELOW)
         .and(RobotState::isEnabled)
-        .whileTrue(superstructure.intakeMotion());
+        .whileTrue(superstructure.intakeMotion('l'));
     superstructure.inState(SuperstructureState.INTAKEMID)
         .and(RobotState::isEnabled)
-        .whileTrue(superstructure.intakeMotion());
+        .whileTrue(superstructure.intakeMotion('m'));
     superstructure.inState(SuperstructureState.INTAKEHIGH)
         .and(RobotState::isEnabled)
-        .whileTrue(superstructure.intakeMotion());
+        .whileTrue(superstructure.intakeMotion('h'));
 
     //scoring
     superstructure.inState(SuperstructureState.SCORELOW)
         .and(RobotState::isEnabled)
-        .whileTrue(superstructure.scoreMotion());
+        .whileTrue(superstructure.scoreMotion('l'));
     superstructure.inState(SuperstructureState.SCOREMID)
         .and(RobotState::isEnabled)
-        .whileTrue(superstructure.scoreMotion());
+        .whileTrue(superstructure.scoreMotion('m'));
     superstructure.inState(SuperstructureState.SCOREHIGH)
         .and(RobotState::isEnabled)
-        .whileTrue(superstructure.scoreMotion());
+        .whileTrue(superstructure.scoreMotion('h'));
 
     //idle
     superstructure.inState(SuperstructureState.IDLE)

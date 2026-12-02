@@ -9,7 +9,6 @@ import org.wpilib.command3.Trigger;
 import org.wpilib.math.filter.Debouncer;
 
 import first.robot.Constants.ArmConstants;
-import first.robot.Constants.ElevatorConstants;
 import first.robot.subsystems.mechanisms.Arm.Arm;
 
 public class Superstructure {
@@ -115,27 +114,20 @@ public class Superstructure {
   /** Both steps require Arm — the same Mechanism — so this has to be a sequence, not a parallel. */
   public Command intakeMotion(char level) {
     switch (level) {
-
       case 'l' : return Command.sequence(
-              m_arm.goToAngle(ArmConstants.kIntake),
+              m_arm.goToAngle(SuperstructureData.kIntakeLow.armAngle()),
               m_arm.runRoller(ArmConstants.kIntakeSpeed))
           .named("IntakeLow");
-
-
       case 'm' : return Command.sequence(
-            m_arm.goToAngle(ArmConstants.kIntake),
+            m_arm.goToAngle(SuperstructureData.kIntakeMid.armAngle()),
             m_arm.runRoller(ArmConstants.kIntakeSpeed))
         .named("Intake Motion");
-
-
       case 'h' : return Command.sequence(
-            m_arm.goToAngle(ArmConstants.kIntake),
+            m_arm.goToAngle(SuperstructureData.kIntakeHigh.armAngle()),
             m_arm.runRoller(ArmConstants.kIntakeSpeed))
         .named("Intake Motion");
-
-
       default : return Command.sequence(
-            m_arm.goToAngle(ArmConstants.kIntake),
+            m_arm.goToAngle(SuperstructureData.kIntakeMid.armAngle()),
             m_arm.runRoller(ArmConstants.kIntakeSpeed))
         .named("Intake Motion");
     }
@@ -153,8 +145,25 @@ public class Superstructure {
   }
 
   /** Roller out. The piece leaving is what ends the state, not a timer. */
-  public Command scoreMotion() {
-    return m_arm.runRoller(ArmConstants.kEjectSpeed);
+  public Command scoreMotion(char level) {
+    switch (level) {
+      case 'l' : return Command.sequence(
+              m_arm.goToAngle(SuperstructureData.kScoreLow.armAngle()),
+              m_arm.runRoller(ArmConstants.kEjectSpeed))
+          .named("IntakeLow");
+      case 'm' : return Command.sequence(
+            m_arm.goToAngle(SuperstructureData.kScoreMid.armAngle()),
+            m_arm.runRoller(ArmConstants.kEjectSpeed))
+        .named("Intake Motion");
+      case 'h' : return Command.sequence(
+            m_arm.goToAngle(SuperstructureData.kScoreHigh.armAngle()),
+            m_arm.runRoller(ArmConstants.kEjectSpeed))
+        .named("Intake Motion");
+      default : return Command.sequence(
+            m_arm.goToAngle(SuperstructureData.kScoreLow.armAngle()),
+            m_arm.runRoller(ArmConstants.kEjectSpeed))
+        .named("Intake Motion");
+    }
   }
 
   /** Back to neutral: arm stowed, elevator down. */
