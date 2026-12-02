@@ -59,6 +59,7 @@ public class WristIOTalonFX implements WristIO {
     
   }
 
+  @Override
   public void setGoalAngleDegrees(double angleDegrees) {
     m_pivot.setControl(m_request.withPosition(Degrees.of(angleDegrees)));
   }

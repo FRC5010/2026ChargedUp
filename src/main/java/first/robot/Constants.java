@@ -54,7 +54,7 @@ public final class Constants {
   public static final Mode kCurrentMode = RobotBase.isReal() ? Mode.REAL : kSimMode;
 
   public static final class WristConstants {
-    public static final int kPivotMotorPort = 1; // CAN ID — change to yours
+    public static final int kPivotMotorPort = 12; // CAN ID — change to yours
 
     // Mechanism geometry. estimateMOI treats the arm as a uniform rod, so its
     // length and mass are all the physics model needs.

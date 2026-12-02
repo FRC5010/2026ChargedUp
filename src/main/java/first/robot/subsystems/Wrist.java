@@ -48,7 +48,7 @@ public class Wrist implements Mechanism {
   public Command goToAngle(Angle angle) {
     return runRepeatedly(() -> {
       m_goal = clampToTravel(angle);
-      m_io.setGoalDegrees(m_goal.in(Degrees));
+      m_io.setGoalAngleDegrees(m_goal.in(Degrees));
     })
         .until(this::atGoal)
         .named("Wrist To Angle");
