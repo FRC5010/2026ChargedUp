@@ -293,4 +293,21 @@ public final class Constants {
   public static final Distance kWheelRadius = Meters.of(DriveConstants.kWheelDiameterMeters / 2);
   /** Where the simulated robot is placed on the field at startup. */
   public static final Pose2d kSimStartingPose = new Pose2d(3, 3, new Rotation2d());
+
+  /**
+   * Where the arm pivot sits on the robot. The arm swings the whole elevator,
+   * and the wrist rides on the elevator's carriage.
+   */
+  public static final class RobotGeometry {
+    /** Arm pivot height above the floor. */
+    public static final Distance kPivotHeight = Inches.of(8);
+
+    /**
+     * Arm pivot distance ahead of the robot center (negative = behind it).
+     * Chosen so that with the arm flat, the elevator fully retracted and the
+     * wrist pointing straight down, the intake tip lands on the front bumper
+     * edge. Derived, not typed in, so it follows the bumper and elevator.
+     */
+    public static final Distance kPivotForward = kBumperLength.div(2).minus(ElevatorConstants.kMinHeight);
+  }
 }
