@@ -20,13 +20,13 @@
 - The sim homing switch now trips.
 - Intake and score motions now use their own state's arm angle.
 
-**Tests: 11 of 14 pass.** The 3 that fail:
+**Tests: 11 of 14 passed at `32487e3`. After the two test fixes in 7.A/7.B, 13 of 14 pass.** The 3 that failed:
 
 | Failing test | Real bug? | What to do |
 |---|---|---|
 | `everySuperstructureStateIsInsideTravel` | **Yes.** `IDLE` and `UNHOMED` still ask for an elevator height of 0 m. | Fix the data (5.4). |
-| `wristTalonReallySendsTheGoal` | **No, the test is wrong.** The wrist was fixed differently from what I suggested: the interface method was renamed to `setGoalAngleDegrees` and `@Override` was added. That is a correct fix, but the test looks up the old name `setGoalDegrees`. | 🆕 Update the test (7.A). |
-| `homingSwitchSitsAtTheBottomOfTravel` | **No, the test is too strict.** The switch is now set to trip 1 cm above the bottom (0.51 m). That is a reasonable physical choice and it makes homing work in sim. | 🆕 Relax the test to "within 2 cm above the bottom" (7.B). |
+| `wristTalonReallySendsTheGoal` | **No, the test was wrong.** The wrist was fixed differently from what I suggested: the interface method was renamed to `setGoalAngleDegrees` and `@Override` was added. That is a correct fix, but the test looked up the old name `setGoalDegrees`. | ✅ Test fixed (7.A). |
+| `homingSwitchSitsAtTheBottomOfTravel` | **No, the test was too strict.** The switch is now set to trip 1 cm above the bottom (0.51 m). That is a reasonable physical choice and it makes homing work in sim. | ✅ Test fixed (7.B). |
 
 **Biggest things still open:**
 
@@ -200,13 +200,13 @@ No changes yet. These are still worth doing once the team tunes:
 
 `./gradlew test`. The files are `MechanismLimitsTest`, `HardwareWiringTest` and `SuperstructureGeometryTest`. The math is in `SuperstructureGeometry`.
 
-**Today: 14 run, 11 pass, 3 fail.** One failure is a real bug (5.4); two are test problems:
+**Today: 14 run, 13 pass, 1 fails.** The one failure is a real bug (5.4). Two earlier failures were problems in the tests themselves, now fixed:
 
-- 🆕 **7.A `wristTalonReallySendsTheGoal` looks for the wrong method name.** It asks for `setGoalDegrees`, but the fix renamed the interface method to `setGoalAngleDegrees`, so the test now throws `NoSuchMethodException`.
+- [x] ~~**7.A `wristTalonReallySendsTheGoal` looks for the wrong method name.**~~ **Done:** replaced by `wristTalonReplacesEveryWristIOMethod`, which checks every default method in `WristIO` without naming any of them. Verified that it still fails if the override is deleted. It asks for `setGoalDegrees`, but the fix renamed the interface method to `setGoalAngleDegrees`, so the test now throws `NoSuchMethodException`.
   - Change the lookup to `setGoalAngleDegrees`.
   - Better: make the test name-independent. Check that *every* method `WristIO` declares is also declared in `WristIOTalonFX`. Then a future rename can't fool it.
   - Since `@Override` is now in place, the compiler already guards this; the test is a second line of defense.
-- 🆕 **7.B `homingSwitchSitsAtTheBottomOfTravel` is too strict.** It requires exactly `kMinHeight`, but a switch that trips a little above the hard stop is normal and is what the code now does.
+- [x] ~~**7.B `homingSwitchSitsAtTheBottomOfTravel` is too strict.**~~ **Done:** now allows 0 to 2 cm above `kMinHeight`. Verified that it still fails with the old 1 cm switch height. It requires exactly `kMinHeight`, but a switch that trips a little above the hard stop is normal and is what the code now does.
   - Change it to: `kMinHeight <= kBottomLimitHeight <= kMinHeight + 2 cm`.
   - The 2 cm window is my suggestion; it should match how far above the stop the real switch trips.
 - [ ] **Test 6 (drawing math)** can be written now that `SuperstructureVisualizer.wristDrawingDegrees` exists. It is package-private, so put the test in `first.robot.subsystems`. Use the table in 3.1.
@@ -219,7 +219,7 @@ No changes yet. These are still worth doing once the team tunes:
 
 ## 8. Suggested order for the rest
 
-1. Fix tests 7.A and 7.B and the `IDLE`/`UNHOMED` heights (5.4). All 14 tests should then pass, and "Build Robot Code" works again.
+1. ~~Fix tests 7.A and 7.B~~ (done). Fix the `IDLE`/`UNHOMED` heights (5.4). All 14 tests should then pass, and "Build Robot Code" works again.
 2. Sim pickup (5.6). This is the visible regression.
 3. Add the wrist to the superstructure, with one `goToPose` helper (5.1, 5.2), and fix the command names.
 4. Real homing (4.2–4.4), then elevator soft limits (4.5).

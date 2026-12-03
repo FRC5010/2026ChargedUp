@@ -54,11 +54,21 @@ class MechanismLimitsTest {
     assertEquals(kElevatorMaxM, ElevatorConstants.kMaxHeight.in(Meters), kEpsilon, "elevator max");
   }
 
-  /** The switch is what homing trusts, so it has to sit where the carriage can actually go. */
+  /**
+   * The switch is what homing trusts, so it has to trip where the carriage can
+   * actually go: at the bottom of travel, or a little above the hard stop.
+   * Below the bottom, it could never trip; too far above, homing would stop
+   * the carriage mid-air. The 2 cm window is a judgment call — match it to
+   * where the real switch trips.
+   */
+  private static final double kSwitchWindowM = 0.02;
+
   @Test
   void homingSwitchSitsAtTheBottomOfTravel() {
-    assertEquals(ElevatorConstants.kMinHeight.in(Meters),
-        ElevatorConstants.kBottomLimitHeight.in(Meters), kEpsilon);
+    double min = ElevatorConstants.kMinHeight.in(Meters);
+    double switchHeight = ElevatorConstants.kBottomLimitHeight.in(Meters);
+    assertTrue(switchHeight >= min - kEpsilon && switchHeight <= min + kSwitchWindowM + kEpsilon,
+        "bottom switch at " + switchHeight + " m, expected " + min + " to " + (min + kSwitchWindowM) + " m");
   }
 
   @Test
