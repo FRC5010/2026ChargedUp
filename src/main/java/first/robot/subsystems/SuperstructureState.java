@@ -28,18 +28,18 @@ public enum SuperstructureState {
         return switch (this) {
             case UNHOMED -> false;
 
-            //idle cases
-            case IDLE -> next == INTAKELOW || next == INTAKEMID || next == INTAKEHIGH ;
+            // idle cases
+            case IDLE -> next == INTAKELOW || next == INTAKEMID || next == INTAKEHIGH;
 
-            //holding cases
+            // holding cases
             case HOLDINGITEM -> next == SCORELOW || next == SCOREMID || next == SCOREHIGH || next == IDLE;
 
-            //intaking cases
+            // intaking cases
             case INTAKELOW -> next == HOLDINGITEM || next == IDLE;
             case INTAKEMID -> next == HOLDINGITEM || next == IDLE;
             case INTAKEHIGH -> next == HOLDINGITEM || next == IDLE;
 
-            //scoring cases
+            // scoring cases
             case SCORELOW -> next == IDLE;
             case SCOREMID -> next == IDLE;
             case SCOREHIGH -> next == IDLE;
@@ -59,17 +59,19 @@ public enum SuperstructureState {
     }
 }
 
-//current plan:
+// current plan:
 /*
-
-what im already thinking is to make a data object that stores "paramaters" that are passed in through the robot's
-different subsystems
-
-
-then ill assign each enum type to an instance of the object that is specific to that state
-like:
-IDLE = new robotState(armAngle: #, armExtensionL);
-
-as of 11/6/26 i am done with the data object part!
-
-*/
+ * 
+ * what im already thinking is to make a data object that stores "paramaters"
+ * that are passed in through the robot's
+ * different subsystems
+ * 
+ * 
+ * then ill assign each enum type to an instance of the object that is specific
+ * to that state
+ * like:
+ * IDLE = new robotState(armAngle: #, armExtensionL);
+ * 
+ * as of 11/6/26 i am done with the data object part!
+ * 
+ */

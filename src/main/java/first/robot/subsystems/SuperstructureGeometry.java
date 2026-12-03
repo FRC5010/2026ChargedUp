@@ -18,7 +18,8 @@ import first.robot.Constants.WristConstants;
  * angle to the floor is arm + wrist.
  */
 public final class SuperstructureGeometry {
-  private SuperstructureGeometry() {} // utility class — never instantiated
+  private SuperstructureGeometry() {
+  } // utility class — never instantiated
 
   /** Intake tip height above the floor. Zero means touching it. */
   public static Distance tipHeight(Angle arm, Distance extension, Angle wrist) {

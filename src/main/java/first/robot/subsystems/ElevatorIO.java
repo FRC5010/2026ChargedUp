@@ -1,4 +1,5 @@
 package first.robot.subsystems;
+
 import org.littletonrobotics.junction.AutoLog;
 
 public interface ElevatorIO {
@@ -12,16 +13,25 @@ public interface ElevatorIO {
     public boolean atBottomLimit = false;
 
   }
-  /** Read every sensor into 'inputs'. Called once per tick, before anything else. */
-  public default void updateInputs(ElevatorIOInputs inputs) {}
+
+  /**
+   * Read every sensor into 'inputs'. Called once per tick, before anything else.
+   */
+  public default void updateInputs(ElevatorIOInputs inputs) {
+  }
 
   /** Firmware Motion Magic position control, in meters of carriage height. */
-  public default void setGoalHeightMeters(double meters) {}
+  public default void setGoalHeightMeters(double meters) {
+  }
 
   /** Open-loop drive, for homing: no goal, no profile, just a voltage. */
-  public default void setVoltage(double volts) {}
+  public default void setVoltage(double volts) {
+  }
 
-  /** Declare the carriage to be at this height right now, whatever it read before. */
-  public default void setPositionMeters(double heightMeters) {}
+  /**
+   * Declare the carriage to be at this height right now, whatever it read before.
+   */
+  public default void setPositionMeters(double heightMeters) {
+  }
 
 }

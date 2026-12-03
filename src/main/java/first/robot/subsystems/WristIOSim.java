@@ -23,18 +23,18 @@ public class WristIOSim extends WristIOTalonFX {
       WristConstants.kWristLength.in(Meters),
       WristConstants.kMinAngle.in(Radians),
       WristConstants.kMaxAngle.in(Radians),
-      true, 
+      true,
       WristConstants.kMinAngle.in(Radians));
 
   public WristIOSim() {
-    super(); 
+    super();
     m_pivotSim = m_pivot.getSimState();
   }
 
   @Override
   public void updateInputs(WristIOInputs inputs) {
     stepSim();
-    super.updateInputs(inputs); 
+    super.updateInputs(inputs);
   }
 
   private void stepSim() {

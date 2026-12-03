@@ -13,15 +13,15 @@ public interface ArmIO {
         public boolean hasGamePiece;
     }
 
-    public default void updateInputs(ArmIOInputs inputs) {}
+    public default void updateInputs(ArmIOInputs inputs) {
+    }
 
-    public default void setGoalAngleDegrees(double angleDegrees) {}
+    public default void setGoalAngleDegrees(double angleDegrees) {
+    }
 
-    public default void setRollerOutput(double output) {}
+    public default void setRollerOutput(double output) {
+    }
 
     public boolean hasGamePiece = false;
-
-    
-
 
 }

@@ -47,7 +47,7 @@ public class ElevatorIOSim extends ElevatorIOTalonFX {
     m_sim.setSupplyVoltage(RobotController.getBatteryVoltage());
     m_elevatorModel.setInputVoltage(m_sim.getMotorVoltage());
     m_elevatorModel.update(0.020);
-    
+
     double velocityMetersPerSecond = m_elevatorModel.getVelocity();
 
     // ElevatorSim reports carriage height in meters, while the motor sim state

@@ -17,16 +17,13 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 import static org.wpilib.units.Units.RotationsPerSecondPerSecond;
 import static org.wpilib.units.Units.Volts;
 
-
-
 public class WristIOTalonFX implements WristIO {
-  
+
   protected final TalonFX m_pivot;
   private final MotionMagicVoltage m_request = new MotionMagicVoltage(0);
 
   public WristIOTalonFX() {
     m_pivot = new TalonFX(WristConstants.kPivotMotorPort, new CANBus(CANPort.CAN_S0));
-    
 
     TalonFXConfiguration config = new TalonFXConfiguration();
 
@@ -38,8 +35,7 @@ public class WristIOTalonFX implements WristIO {
     config.Slot0.kP = WristConstants.kWristKP;
 
     config.MotionMagic.MotionMagicCruiseVelocity = WristConstants.kMaxVelocity.in(RotationsPerSecond);
-    config.MotionMagic.MotionMagicAcceleration =
-        WristConstants.kMaxAcceleration.in(RotationsPerSecondPerSecond);
+    config.MotionMagic.MotionMagicAcceleration = WristConstants.kMaxAcceleration.in(RotationsPerSecondPerSecond);
 
     config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
     config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = WristConstants.kMaxAngle.in(Rotations);
@@ -47,7 +43,7 @@ public class WristIOTalonFX implements WristIO {
     config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = WristConstants.kMinAngle.in(Rotations);
 
     m_pivot.getConfigurator().apply(config);
-    
+
   }
 
   @Override
@@ -56,7 +52,7 @@ public class WristIOTalonFX implements WristIO {
     inputs.velocityDegreesPerSecond = m_pivot.getVelocity().getValue().in(DegreesPerSecond);
     inputs.appliedVolts = m_pivot.getMotorVoltage().getValue().in(Volts);
     inputs.setpointDegrees = Rotations.of(m_pivot.getClosedLoopReference().getValue()).in(Degrees);
-    
+
   }
 
   @Override
@@ -64,5 +60,4 @@ public class WristIOTalonFX implements WristIO {
     m_pivot.setControl(m_request.withPosition(Degrees.of(angleDegrees)));
   }
 
-    
 }

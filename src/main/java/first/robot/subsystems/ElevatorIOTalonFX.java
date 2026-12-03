@@ -9,7 +9,6 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 import static org.wpilib.units.Units.Volts;
 import com.ctre.phoenix6.controls.VoltageOut;
 
-
 import org.wpilib.hardware.bus.CANPort;
 
 import com.ctre.phoenix6.CANBus;
@@ -20,13 +19,17 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 
 import first.robot.Constants.ElevatorConstants;
 
-/** Real hardware: Motion Magic profiles the move, Slot0's full feedforward set holds it. */
+/**
+ * Real hardware: Motion Magic profiles the move, Slot0's full feedforward set
+ * holds it.
+ */
 public class ElevatorIOTalonFX implements ElevatorIO {
   protected final TalonFX m_motor;
   private final MotionMagicVoltage m_request = new MotionMagicVoltage(0);
-    private final VoltageOut m_openLoop = new VoltageOut(0);
-    private final org.wpilib.hardware.discrete.DigitalInput m_bottomLimit =
-            new org.wpilib.hardware.discrete.DigitalInput(ElevatorConstants.kBottomLimitChannel);
+  private final VoltageOut m_openLoop = new VoltageOut(0);
+  private final org.wpilib.hardware.discrete.DigitalInput m_bottomLimit = new org.wpilib.hardware.discrete.DigitalInput(
+      ElevatorConstants.kBottomLimitChannel);
+
   public ElevatorIOTalonFX() {
     m_motor = new TalonFX(ElevatorConstants.kMotorPort, new CANBus(CANPort.CAN_S0));
 
@@ -40,10 +43,10 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     config.Slot0.kA = ElevatorConstants.kElevatorKA;
     config.Slot0.kP = ElevatorConstants.kElevatorKP;
 
-    config.MotionMagic.MotionMagicCruiseVelocity =
-        metersToRotations(ElevatorConstants.kMaxVelocity.in(MetersPerSecond));
-    config.MotionMagic.MotionMagicAcceleration =
-        metersToRotations(ElevatorConstants.kMaxAcceleration.in(MetersPerSecondPerSecond));
+    config.MotionMagic.MotionMagicCruiseVelocity = metersToRotations(
+        ElevatorConstants.kMaxVelocity.in(MetersPerSecond));
+    config.MotionMagic.MotionMagicAcceleration = metersToRotations(
+        ElevatorConstants.kMaxAcceleration.in(MetersPerSecondPerSecond));
 
     m_motor.getConfigurator().apply(config);
   }
@@ -51,8 +54,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
     inputs.heightMeters = rotationsToMeters(m_motor.getPosition().getValue().in(Rotations));
-    inputs.velocityMetersPerSec =
-        rotationsToMeters(m_motor.getVelocity().getValue().in(RotationsPerSecond));
+    inputs.velocityMetersPerSec = rotationsToMeters(m_motor.getVelocity().getValue().in(RotationsPerSecond));
     inputs.appliedVolts = m_motor.getMotorVoltage().getValue().in(Volts);
     inputs.setpointMeters = rotationsToMeters(m_motor.getClosedLoopReference().getValue());
     inputs.statorCurrentAmps = m_motor.getStatorCurrent().getValue().in(Amps);
@@ -68,7 +70,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     m_motor.setControl(m_request.withPosition(Rotations.of(metersToRotations(meters))));
   }
 
-    @Override
+  @Override
   public void setVoltage(double volts) {
     m_motor.setControl(m_openLoop.withOutput(volts));
   }
@@ -78,8 +80,10 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     m_motor.setPosition(metersToRotations(heightMeters));
   }
 
-
-  /** Drum rotations for a given carriage height — the drum's circumference does the conversion. */
+  /**
+   * Drum rotations for a given carriage height — the drum's circumference does
+   * the conversion.
+   */
   protected static double metersToRotations(double meters) {
     return meters / (2 * Math.PI * ElevatorConstants.kDrumRadius.in(Meters));
   }

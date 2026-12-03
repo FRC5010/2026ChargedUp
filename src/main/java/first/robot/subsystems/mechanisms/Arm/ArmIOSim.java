@@ -31,11 +31,10 @@ import first.robot.Constants.DriveConstants;
 public class ArmIOSim extends ArmIOTalonFX {
   private final TalonFXSimState m_pivotSim;
   private final TalonFXSimState m_rollerSim;
-    // The game pieces lying on the field. Nothing in the robot's own code reads
+  // The game pieces lying on the field. Nothing in the robot's own code reads
   // this list: the only way the robot learns about a piece is the beam break,
   // and only once a piece is really inside the intake.
-  private final List<Translation2d> m_piecesOnField =
-      new ArrayList<>(List.of(ArmConstants.kSimGamePiecePositions));
+  private final List<Translation2d> m_piecesOnField = new ArrayList<>(List.of(ArmConstants.kSimGamePiecePositions));
   private boolean m_holdingPiece = false;
   private double m_rollerOutput = 0.0;
 
@@ -70,7 +69,7 @@ public class ArmIOSim extends ArmIOTalonFX {
   public void updateInputs(ArmIOInputs inputs) {
     stepSim(); // advance the physics one tick...
     super.updateInputs(inputs); // ...then read the sensors like the real class
-        // Catch a piece if the roller is pulling in, the arm is down where it can
+    // Catch a piece if the roller is pulling in, the arm is down where it can
     // reach the floor, and a piece is really there.
     if (!m_holdingPiece && m_rollerOutput > 0 && m_model.getAngle() < 0) {
       for (int i = 0; i < m_piecesOnField.size(); i++) {
@@ -93,10 +92,10 @@ public class ArmIOSim extends ArmIOTalonFX {
     }
     Logger.recordOutput("Sim/GamePieces", pieces); // simulation only: no replay has a field
 
-
   }
-      @Override
-    public void setRollerOutput(double output) {
+
+  @Override
+  public void setRollerOutput(double output) {
     super.setRollerOutput(output);
     m_rollerOutput = output;
     if (output < 0 && m_holdingPiece) {
@@ -108,12 +107,14 @@ public class ArmIOSim extends ArmIOTalonFX {
       m_holdingPiece = false;
     }
   }
-private boolean inReach(Translation2d piece) {
-  Pose2d robot = m_robotPose.get();
-  Translation2d pieceInRobot = piece.minus(robot.getTranslation()).rotateBy(robot.getRotation().unaryMinus());
-  double front = DriveConstants.kHalfLength;
-  return pieceInRobot.getX() < front && pieceInRobot.getX() > front - 0.5 && Math.abs(pieceInRobot.getY()) < 0.5;
-}
+
+  private boolean inReach(Translation2d piece) {
+    Pose2d robot = m_robotPose.get();
+    Translation2d pieceInRobot = piece.minus(robot.getTranslation()).rotateBy(robot.getRotation().unaryMinus());
+    double front = DriveConstants.kHalfLength;
+    return pieceInRobot.getX() < front && pieceInRobot.getX() > front - 0.5 && Math.abs(pieceInRobot.getY()) < 0.5;
+  }
+
   /** One tick of pretend reality: our voltage in, its motion back out. */
   private void stepSim() {
     m_pivotSim.setSupplyVoltage(RobotController.getBatteryVoltage());

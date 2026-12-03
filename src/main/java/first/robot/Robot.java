@@ -28,7 +28,6 @@ import first.robot.subsystems.VisionPoseProvider;
 import first.robot.subsystems.Wrist;
 import first.robot.subsystems.mechanisms.Arm.Arm;
 
-
 /**
  * The methods in this class are called automatically as described in the
  * OpModeRobot documentation.
@@ -89,7 +88,7 @@ public class Robot extends LoggedOpModeRobot {
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.intakeMotion('h'));
 
-    //scoring
+    // scoring
     superstructure.inState(SuperstructureState.SCORELOW)
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.scoreMotion('l'));
@@ -100,7 +99,7 @@ public class Robot extends LoggedOpModeRobot {
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.scoreMotion('h'));
 
-    //idle
+    // idle
     superstructure.inState(SuperstructureState.IDLE)
         .and(RobotState::isEnabled)
         .whileTrue(superstructure.idleMotion());
@@ -108,7 +107,10 @@ public class Robot extends LoggedOpModeRobot {
     localizer.addProvider(camera); // the second provider — vision
   }
 
-  /** Tells AdvantageKit where readings come from and where results go, then starts it. */
+  /**
+   * Tells AdvantageKit where readings come from and where results go, then starts
+   * it.
+   */
   private void startLogging() {
     if (Constants.kCurrentMode == Constants.Mode.REPLAY) {
       // Replay: every reading comes from a saved log, and the code runs as fast
@@ -116,7 +118,8 @@ public class Robot extends LoggedOpModeRobot {
       setUseTiming(false);
       String logPath = LogFileUtil.findReplayLog();
       Logger.setReplaySource(new WPILOGReader(logPath));
-      // What the code works out this time goes to a new file beside it, ending in _sim.
+      // What the code works out this time goes to a new file beside it, ending in
+      // _sim.
       Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
     } else {
       // A real robot, or a fresh simulation: publish live, and save it all to a file.

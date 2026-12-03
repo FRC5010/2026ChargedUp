@@ -81,7 +81,7 @@ public final class Constants {
     public static final Angle kStowed = Degrees.of(90);
 
     public static final Angle kTolerance = Degrees.of(2);
-        public static final Color8Bit kMovingColor = new Color8Bit(Color.RED);
+    public static final Color8Bit kMovingColor = new Color8Bit(Color.RED);
     public static final Color8Bit kAtGoalColor = new Color8Bit(Color.BLUE);
   }
 
@@ -202,13 +202,17 @@ public final class Constants {
         new Translation2d(6.0, 3.8),
     };
   }
-  public static final class VisualizerConstants{
-    public static final Distance kDisplayWidth = Meters.of(4.0);
-    public static final Distance kDisplayHeight = Meters.of(2.0);
+
+  public static final class VisualizerConstants {
+    public static final Distance kCanvasWidth = Meters.of(4.0);
+    public static final Distance kCanvasHeight = Meters.of(2.0);
+    public static final Distance kPivotX = Meters.of(0.4);
+    public static final Distance kPivotY = Meters.of(0.2);
     public static final Distance kEffectorLength = Centimeters.of(25);
     public static final Color8Bit kMovingColor = new Color8Bit(Color.ORANGE);
     public static final Color8Bit kAtGoalColor = new Color8Bit(Color.LIME_GREEN);
   }
+
   public static final class ElevatorConstants {
     public static final int kMotorPort = 20; // CAN ID — change to yours
     public static final double kGearRatio = 12.0; // motor rotations per drum rotation
@@ -233,12 +237,11 @@ public final class Constants {
     public static final Distance kTolerance = Centimeters.of(2);
 
     // The stick-figure view. The canvas is measured in meters, like the field.
-    
 
     // Homing. The switch sits at the bottom of the frame; when it trips, the
     // carriage is at kBottomLimitHeight whatever the encoder currently believes.
     public static final int kBottomLimitChannel = 0; // DIO — change to yours
-    public static final Distance kBottomLimitHeight = Centimeters.of(kMinHeight.in(Centimeters)+1);
+    public static final Distance kBottomLimitHeight = Centimeters.of(kMinHeight.in(Centimeters) + 1);
     public static final Voltage kHomingVolts = Volts.of(-0.7);
     /** Sim only: where the carriage physically sits at power-on. */
     public static final Distance kSimStartHeight = Centimeters.of(85);
@@ -311,11 +314,5 @@ public final class Constants {
      * edge. Derived, not typed in, so it follows the bumper and elevator.
      */
     public static final Distance kPivotForward = kBumperLength.div(2).minus(ElevatorConstants.kMinHeight);
-  }
-  public static final class VisualizerConstants {
-    public static final int kCanvasWidth = 250;
-    public static final int kCanvasHeight = 250;
-    public static final int kPivotX = 125;
-    public static final int kPivotY = 125;
   }
 }

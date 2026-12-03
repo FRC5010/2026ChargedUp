@@ -33,10 +33,11 @@ public class Arm implements Mechanism {
 
   public Arm(Supplier<Pose2d> simulateRobotPose) {
     m_io = switch (Constants.kCurrentMode) {
-    case REAL -> new ArmIOTalonFX();
-    case SIM -> new ArmIOSim(simulateRobotPose);
-    case REPLAY -> new ArmIO() {}; // inputs come from the log
-  };
+      case REAL -> new ArmIOTalonFX();
+      case SIM -> new ArmIOSim(simulateRobotPose);
+      case REPLAY -> new ArmIO() {
+      }; // inputs come from the log
+    };
     Scheduler.getDefault().addPeriodic(this::periodic);
   }
 

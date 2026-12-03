@@ -59,6 +59,7 @@ public class Wrist implements Mechanism {
       return angle;
     }
   }
+
   public double getAngleDegrees() {
     return m_inputs.angleDegrees;
   }
