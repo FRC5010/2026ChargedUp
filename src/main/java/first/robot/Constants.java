@@ -312,4 +312,10 @@ public final class Constants {
      */
     public static final Distance kPivotForward = kBumperLength.div(2).minus(ElevatorConstants.kMinHeight);
   }
+  public static final class VisualizerConstants {
+    public static final int kCanvasWidth = 250;
+    public static final int kCanvasHeight = 250;
+    public static final int kPivotX = 125;
+    public static final int kPivotY = 125;
+  }
 }

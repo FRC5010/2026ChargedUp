@@ -5,7 +5,6 @@ import static org.wpilib.units.Units.Degrees;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
-import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
@@ -14,8 +13,6 @@ import org.wpilib.units.measure.Angle;
 
 import first.robot.Constants;
 import first.robot.Constants.ArmConstants;
-import first.robot.Constants.VisualizerConstants;
-import first.robot.subsystems.Elevator;
 
 /**
  * An intake arm on the same spine as the elevator: an ArmIO chosen by the
@@ -34,17 +31,12 @@ public class Arm implements Mechanism {
     return m_inputs.hasGamePiece;
   }
 
-  /** The arm's segment in the elevator's drawing — it hangs off the carriage. */
-  private final LoggedMechanismLigament2d m_ligament;
-
-  public Arm(Elevator elevator, Supplier<Pose2d> simulateRobotPose) {
+  public Arm(Supplier<Pose2d> simulateRobotPose) {
     m_io = switch (Constants.kCurrentMode) {
     case REAL -> new ArmIOTalonFX();
     case SIM -> new ArmIOSim(simulateRobotPose);
     case REPLAY -> new ArmIO() {}; // inputs come from the log
   };
-    m_ligament = elevator.getCarriage();
-    m_ligament.setAngle(toDrawingAngle(ArmConstants.kMinAngle));
     Scheduler.getDefault().addPeriodic(this::periodic);
   }
 
@@ -57,9 +49,6 @@ public class Arm implements Mechanism {
     Logger.processInputs("Arm", m_inputs); // every reading, under Arm/
     Logger.recordOutput("Arm/GoalDegrees", m_goal.in(Degrees));
     Logger.recordOutput("Arm/AtGoal", atGoal());
-
-    m_ligament.setAngle(toDrawingAngle(Degrees.of(m_inputs.angleDegrees)));
-    m_ligament.setColor(atGoal() ? VisualizerConstants.kAtGoalColor : VisualizerConstants.kMovingColor);
   }
 
   /**
@@ -102,11 +91,7 @@ public class Arm implements Mechanism {
     }
   }
 
-  /**
-   * A ligament's angle is measured from its parent, and the carriage points
-   * straight up — so a world angle becomes a drawing angle by subtracting it.
-   */
-  private static Angle toDrawingAngle(Angle armAngle) {
-    return armAngle.plus(Degrees.of(0));
+  public double getAngleDegrees() {
+    return m_inputs.angleDegrees;
   }
 }
