@@ -1,6 +1,5 @@
 package first.robot;
 
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
@@ -20,15 +19,25 @@ import first.robot.subsystems.WristIOTalonFX;
 class HardwareWiringTest {
 
   /**
-   * WristIO.setGoalDegrees has an empty default body. If WristIOTalonFX doesn't
-   * replace it, every wrist goal goes nowhere. (Putting @Override on the real
-   * method turns this into a compile error, which is even better.)
+   * Every WristIO method has an empty default body. If WristIOTalonFX doesn't
+   * replace one, calls to it go nowhere and the wrist silently does nothing.
+   * Checks every method by looking it up, not by name, so renaming a method
+   * can't fool it. (@Override on each real method makes a misspelling a
+   * compile error; this test catches a method that was never written.)
    */
   @Test
-  void wristTalonReallySendsTheGoal() throws NoSuchMethodException {
-    Method goal = WristIOTalonFX.class.getMethod("setGoalDegrees", double.class);
-    assertNotEquals(WristIO.class, goal.getDeclaringClass(),
-        "WristIOTalonFX still uses WristIO's empty default setGoalDegrees");
+  void wristTalonReplacesEveryWristIOMethod() throws NoSuchMethodException {
+    StringBuilder missing = new StringBuilder();
+    for (Method ioMethod : WristIO.class.getDeclaredMethods()) {
+      if (!ioMethod.isDefault()) {
+        continue; // abstract methods must be implemented, or it wouldn't compile
+      }
+      Method talonMethod = WristIOTalonFX.class.getMethod(ioMethod.getName(), ioMethod.getParameterTypes());
+      if (talonMethod.getDeclaringClass() == WristIO.class) {
+        missing.append(ioMethod.getName()).append("; ");
+      }
+    }
+    assertTrue(missing.isEmpty(), "WristIOTalonFX still uses WristIO's empty default for: " + missing);
   }
 
   /**
