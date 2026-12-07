@@ -31,10 +31,10 @@ public class Arm implements Mechanism {
     return m_inputs.hasGamePiece;
   }
 
-  public Arm(Supplier<Pose2d> simulateRobotPose) {
+  public Arm(Supplier<Pose2d> simulateRobotPose, Supplier<Double> elevatorHeightMeters, Supplier<Double> wristAngleDegrees) {
     m_io = switch (Constants.kCurrentMode) {
       case REAL -> new ArmIOTalonFX();
-      case SIM -> new ArmIOSim(simulateRobotPose);
+      case SIM -> new ArmIOSim(simulateRobotPose, elevatorHeightMeters, wristAngleDegrees);
       case REPLAY -> new ArmIO() {
       }; // inputs come from the log
     };

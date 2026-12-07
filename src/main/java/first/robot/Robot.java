@@ -56,8 +56,8 @@ public class Robot extends LoggedOpModeRobot {
   // construction, so drivetrain must be built first — it already is, above.
   public final Localizer localizer = new Localizer(drivetrain);
   public final Elevator elevator = new Elevator();
-  public final Arm arm = new Arm(localizer::getPose);
   public final Wrist wrist = new Wrist(localizer::getPose);
+  public final Arm arm = new Arm(localizer::getPose, elevator::getHeightMeters, wrist::getAngleDegrees);
   public final Superstructure superstructure = new Superstructure(elevator, arm);
   public final SuperstructureVisualizer spvisualizer = new SuperstructureVisualizer(elevator, arm, wrist);
 

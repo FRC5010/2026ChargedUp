@@ -10,6 +10,19 @@
 
 ---
 
+## Progress update — 2026-12-07 (branch `superstructure-changes`)
+
+**What landed:**
+
+- `IDLE` and `UNHOMED` now use `ElevatorConstants.kStowed` for their elevator height (5.4). **All 14 tests pass.**
+- The sim pickup check now asks "is the intake tip within 2 in of the floor?" (`kPickupTipHeight`) instead of "is the arm below 0°?" (5.6). `ArmIOSim` gets the elevator height and wrist angle through suppliers; `Robot` now builds `wrist` before `arm` so it can pass them.
+
+**Not seen working in sim yet.** No state puts the tip near the floor until the intake poses are fixed (5.4) and a state moves the wrist (5.1, 5.2). The elevator encoder also reads 0 m until homing runs (3.4).
+
+**Still open in 5.6:** center the pickup box on `tipForward(...)`, and delete `ArmIO.hasGamePiece`.
+
+---
+
 ## Progress update — 2026-12-03 (`main` at `32487e3`, "Formatting and touchups")
 
 **What landed:**
@@ -162,8 +175,9 @@ Unchanged. The sim encoder starts at 0 while the carriage is really at 0.85 m, s
     Then intake = `sequence(goToPose(s), roller in)` and score = `sequence(goToPose(s), roller out)`. Pass the `SuperstructureState` itself instead of a `char`, and the `l`/`m`/`h` switches disappear.
   - 🆕 **Copy-paste command names.** `scoreMotion('l')` is named `"IntakeLow"` and the others `"Intake Motion"` (`Superstructure.java:168-183`). Several intake levels share one name too. These names show up in the logs (`*/CurrentCommand`), so a score looks like an intake there.
 - [x] ~~**5.3 Order of moves.**~~ Settled: parallel moves are safe for the floor (`noReachablePoseGoesBelowTheFloor` passes) and, per your estimate, for the frame.
-- [ ] **5.4 Validate every state's numbers against the limits.**
-  - `kUnhomed` and `kIdle` still use `Meters.of(0)` (`SuperstructureData.java:11-14`). This is the one real failing test.
+- **◐ 5.4 Validate every state's numbers against the limits.**
+  - [x] ~~`kUnhomed` and `kIdle` still use `Meters.of(0)`.~~ **Done:** both use `ElevatorConstants.kStowed`, so they follow the bottom stop. `everySuperstructureStateIsInsideTravel` passes.
+  - The unused no-argument `SuperstructureData()` constructor still sets `Meters.of(0)`. Delete it.
   - Still recommended: check limits in the `SuperstructureData` constructor (throw on a bad value), and rename `armDistance` to `elevatorHeight`.
   - 🆕 **The intake poses can't reach the floor.**
     - All three intake states are `(wrist 90°, arm 45°, elevator 1.2 m)`, which puts the intake tip about **1.19 m** above the floor (from `SuperstructureGeometry.tipHeight`). Low, mid and high intake are also identical.
@@ -174,12 +188,12 @@ Unchanged. The sim encoder starts at 0 while the carriage is really at 0.85 m, s
   - [ ] `requestScore`'s `default` still requests `INTAKELOW` (`Superstructure.java:94`).
   - [ ] The D-pad still moves the elevator directly, bypassing the state machine (`RobotTeleop.java:55-57`).
   - 🆕 **Two buttons do the same thing, under a stale comment.** `faceDown` now requests score-low (`RobotTeleop.java:53`), the same as `rightTrigger` (`:49`), and the comment above it still says it turns to 90°. Pick one button for each action and fix the comment.
-- [ ] **5.6 Sim "catch a game piece"** — 🆕 **now urgent: no piece can be caught.**
-  - The arm sim's hard stop is now 0°, so `m_model.getAngle() < 0` (`ArmIOSim.java:74`) can never be true.
-  - Replace it with "tip near the floor", using the helper that now exists: `SuperstructureGeometry.tipHeight(arm, ext, wrist) < 0.05 m`.
-  - Center the pickup box on `SuperstructureGeometry.tipForward(...)` instead of `kHalfLength` (`ArmIOSim.java:111-116`). Use `kIntakeReach` and `kIntakeWidth` for its size.
-  - `ArmIOSim` needs the elevator extension and wrist angle as suppliers.
-  - Cleanup: the unused `public boolean hasGamePiece = false;` in `ArmIO` (`ArmIO.java:25`) is still there.
+- **◐ 5.6 Sim "catch a game piece"**
+  - [x] ~~The arm sim's hard stop is now 0°, so `m_model.getAngle() < 0` can never be true.~~ **Done:** replaced by `tipNearFloor()`, which checks `tipHeight(...)` against `ArmConstants.kPickupTipHeight` (2 in).
+  - [x] ~~`ArmIOSim` needs the elevator extension and wrist angle as suppliers.~~ **Done:** `elevatorHeightMeters` and `wristAngleDegrees`, passed through `Arm`'s constructor.
+  - [ ] Center the pickup box on `SuperstructureGeometry.tipForward(...)` instead of `kHalfLength` (`ArmIOSim.inReach`). Use `kIntakeReach` and `kIntakeWidth` for its size.
+  - [ ] Cleanup: the unused `public boolean hasGamePiece = false;` in `ArmIO` is still there.
+  - Pickup can't be seen in sim until an intake state puts the tip on the floor (5.4) and moves the wrist (5.1, 5.2).
   - Optional: move the roller and beam break to the wrist classes, since that's where the intake is.
 
 ---
@@ -200,7 +214,7 @@ No changes yet. These are still worth doing once the team tunes:
 
 `./gradlew test`. The files are `MechanismLimitsTest`, `HardwareWiringTest` and `SuperstructureGeometryTest`. The math is in `SuperstructureGeometry`.
 
-**Today: 14 run, 13 pass, 1 fails.** The one failure is a real bug (5.4). Two earlier failures were problems in the tests themselves, now fixed:
+**Today: 14 run, 14 pass** (as of 2026-12-07 on `superstructure-changes`). The last failure was a real bug, fixed in 5.4. Two earlier failures were problems in the tests themselves, now fixed:
 
 - [x] ~~**7.A `wristTalonReallySendsTheGoal` looks for the wrong method name.**~~ **Done:** replaced by `wristTalonReplacesEveryWristIOMethod`, which checks every default method in `WristIO` without naming any of them. Verified that it still fails if the override is deleted. It asks for `setGoalDegrees`, but the fix renamed the interface method to `setGoalAngleDegrees`, so the test now throws `NoSuchMethodException`.
   - Change the lookup to `setGoalAngleDegrees`.
@@ -219,8 +233,8 @@ No changes yet. These are still worth doing once the team tunes:
 
 ## 8. Suggested order for the rest
 
-1. ~~Fix tests 7.A and 7.B~~ (done). Fix the `IDLE`/`UNHOMED` heights (5.4). All 14 tests should then pass, and "Build Robot Code" works again.
-2. Sim pickup (5.6). This is the visible regression.
+1. ~~Fix tests 7.A and 7.B. Fix the `IDLE`/`UNHOMED` heights (5.4).~~ Done: all 14 tests pass.
+2. ◐ Sim pickup (5.6). The tip-height check is done; the pickup box and the `ArmIO` cleanup remain.
 3. Add the wrist to the superstructure, with one `goToPose` helper (5.1, 5.2), and fix the command names.
 4. Real homing (4.2–4.4), then elevator soft limits (4.5).
 5. Drawing polish: canvas size, shared pivot constant, floor line, arm color (3.2a, 3.3), and test 6.

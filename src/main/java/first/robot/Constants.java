@@ -196,6 +196,7 @@ public final class Constants {
     // where the game pieces lie on the field when the simulation starts.
     public static final Distance kIntakeWidth = Inches.of(24);
     public static final Distance kIntakeReach = Inches.of(12);
+    public static final Distance kPickupTipHeight = Inches.of(2);
     public static final Translation2d[] kSimGamePiecePositions = {
         new Translation2d(4.5, 3.2),
         new Translation2d(2.0, 1.5),

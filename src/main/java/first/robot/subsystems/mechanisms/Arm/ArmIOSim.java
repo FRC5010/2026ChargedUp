@@ -1,5 +1,6 @@
 package first.robot.subsystems.mechanisms.Arm;
 
+import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Kilograms;
 import static org.wpilib.units.Units.Meters;
 import static org.wpilib.units.Units.Radians;
@@ -17,11 +18,13 @@ import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.system.RobotController;
+import org.wpilib.units.measure.Distance;
 
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import first.robot.Constants.ArmConstants;
 import first.robot.Constants.DriveConstants;
+import first.robot.subsystems.SuperstructureGeometry;
 
 /**
  * The sim implementation: the real TalonFX class (Phoenix simulates its own
@@ -40,6 +43,8 @@ public class ArmIOSim extends ArmIOTalonFX {
 
   /** Where the robot really is: the simulated chassis, not the estimate. */
   private final Supplier<Pose2d> m_robotPose;
+  private final Supplier<Double> m_elevatorHeightMeters;
+  private final Supplier<Double> m_wristAngleDegrees;
 
   private final SingleJointedArmSim m_model = new SingleJointedArmSim(
       DCMotor.getKrakenX60(1),
@@ -58,20 +63,30 @@ public class ArmIOSim extends ArmIOTalonFX {
       Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, 1.0),
       DCMotor.getKrakenX60(1));
 
-  public ArmIOSim(Supplier<Pose2d> robotPose) {
+  public ArmIOSim(Supplier<Pose2d> robotPose, Supplier<Double> elevatorHeightMeters,
+      Supplier<Double> wristAngleDegrees) {
     super(); // build both motors and apply the real configs
     m_pivotSim = m_pivot.getSimState();
     m_rollerSim = m_roller.getSimState();
     m_robotPose = robotPose;
+    m_elevatorHeightMeters = elevatorHeightMeters;
+    m_wristAngleDegrees = wristAngleDegrees;
+  }
+
+  private boolean tipNearFloor(ArmIOInputs inputs) {
+    Distance tipHeight = SuperstructureGeometry.tipHeight(Degrees.of(inputs.angleDegrees),
+        Meters.of(m_elevatorHeightMeters.get()),
+        Degrees.of(m_wristAngleDegrees.get()));
+    return ArmConstants.kPickupTipHeight.gt(tipHeight);
   }
 
   @Override
   public void updateInputs(ArmIOInputs inputs) {
     stepSim(); // advance the physics one tick...
     super.updateInputs(inputs); // ...then read the sensors like the real class
-    // Catch a piece if the roller is pulling in, the arm is down where it can
+    // Catch a piece if the roller is pulling in, the intake tip is where it can
     // reach the floor, and a piece is really there.
-    if (!m_holdingPiece && m_rollerOutput > 0 && m_model.getAngle() < 0) {
+    if (!m_holdingPiece && m_rollerOutput > 0 && tipNearFloor(inputs)) {
       for (int i = 0; i < m_piecesOnField.size(); i++) {
         if (inReach(m_piecesOnField.get(i))) {
           m_piecesOnField.remove(i);
